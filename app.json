@@ -1,0 +1,100 @@
+{
+  "expo": {
+    "newArchEnabled": true,
+    "userInterfaceStyle": "automatic",
+    "name": "Andiamo",
+    "slug": "andiamo_places",
+    "scheme": "andiamo-places",
+    "version": "2.9.54",
+    "orientation": "default",
+    "icon": "./src/assets/icon.png",
+    "splash": {
+      "image": "./src/assets/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#ffffff"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "assetBundlePatterns": ["**/*"],
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Andiamo Places to access your photos.",
+          "savePhotosPermission": "Allow Andiamo Places to save photos.",
+          "isAccessMediaLocationEnabled": "true"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Andiamo Places to access your photos and add them to your guide or journal."
+        }
+      ],
+      "expo-font"
+    ],
+    "ios": {
+      "buildNumber": "54",
+      "config": {
+        "googleMapsApiKey": "AIzaSyChJ0UGJRoDIhtVO-IqoTngNpoVo-ToA4M"
+      },
+      "bundleIdentifier": "com.andiamoplaces.andiamotravelapp",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationUsageDescription": "The app needs permission to access your location, if you want to be located on the map.",
+        "NSLocationWhenInUseUsageDescription": "The app needs permission to access your location, if you want to be located on the map",
+        "NSLocationAlwaysUsageDescription": "The app needs permission to access your location, if you want to be located on the map",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "The app needs permission to access your location, if you want to be located on the map",
+        "NSCameraUsageDescription": "The app needs permission to your camera, if you want to take pictures from the app.",
+        "NSPhotoLibraryUsageDescription": "The app needs permission to your photo library, if you want to read images stored on your device from the app.",
+        "NSPhotoLibraryAddUsageDescription": "The app needs permission to your photo library, if you want to store the photos you take from the app.",
+        "NSMicrophoneUsageDescription": "The app currently does not use the microphone.",
+        "UIRequiresFullScreen": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "versionCode": 54,
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyAgzg2HwM7hjmADrTrMej9trR77EwUxaNM"
+        }
+      },
+      "package": "com.andiamoplaces.andiamotravelapp",
+      "adaptiveIcon": {
+        "foregroundImage": "./src/assets/andiamo_foreground.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "icon": "./src/assets/andiamo_round.png",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.CAMERA_ROLL",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./src/assets/favicon.png"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "description": "",
+    "extra": {
+      "eas": {
+        "projectId": "f7ebbe9f-ebd0-4a98-a0a5-0056d1b1bbbe"
+      }
+    }
+  }
+}

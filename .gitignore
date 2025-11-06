@@ -1,0 +1,19 @@
+node_modules/
+.expo/
+yarn.lock
+dist/
+android/
+ios/
+npm-debug.*
+*.jks
+*.p8
+.expo-shared
+.vscode
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# macOS
+.DS_Store

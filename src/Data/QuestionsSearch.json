@@ -1,0 +1,58 @@
+[
+  {
+    "label": "Top 10 attractions to visit in Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 viewpoints to visit in Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 restaurants in Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 attractions to visit outside of Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 day trips from Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 cities to visit near Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 towns to visit near Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 beaches near Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 neighborhoods to stay in Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 cities to visit in Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "Country"
+  },
+  {
+    "label": "Top 10 towns to visit in Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 attractions to visit in Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 scenic drives near Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  },
+  {
+    "label": "Top 10 outdoor experiences near Florence Italy. Respond in json format with 'Attraction', 'Category' and  'Description'",
+    "params": "City"
+  }
+]
