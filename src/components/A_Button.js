@@ -13,7 +13,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Container, Header, Content, ListItem, CheckBox, Text, Body } from "native-base";
 import DraggableFlatList from "react-native-draggable-flatlist";
-import Common, { AUTHORIZATION_LEVEL, COLORS } from "../Common/Common";
+import Common, { AUTHORIZATION_LEVEL } from "../Common/Common";
+import { COLORS, SPACING, SIZE, FONT_WEIGHT } from "../theme";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
 import GlobalStyles from "../CommonMobile/GlobalStyles";
@@ -57,14 +58,14 @@ class A_Button extends Component {
 const styles = StyleSheet.create({
   buttonContainer: {
     backgroundColor: COLORS.BLUE,
-    padding: 15,
-    height: 50,
-    marginBottom: 20,
+    padding: SPACING.lg,
+    height: SIZE.button.height,
+    marginBottom: SPACING.xl,
   },
   buttonText: {
     textAlign: "center",
     color: COLORS.WHITE,
-    fontWeight: "700",
+    fontWeight: FONT_WEIGHT.bold,
   },
 });
 function mapStateToProps(state) {
