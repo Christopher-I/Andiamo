@@ -364,8 +364,6 @@ export default class Place {
 
   createPlaceDetailsHTML(text, fb_path, guide, scheduledDates) {
     if (this.Name === "undefined") return "";
-    let isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    let font_size = isMobile ? "100%" : "100%";
     let path = this.getPath();
     if (this.PType === "Polygon") {
       const points = path.split("|");
@@ -373,95 +371,278 @@ export default class Place {
         if (points[1] != points[points.length - 1]) path += "|" + points[1];
       }
     }
-    let static_map = `https://maps.googleapis.com/maps/api/staticmap?center=${this.Lat},${this.Longi}&zoom=13&size=400x300&maptype=roadmap&markers=size:mid%7Ccolor:red%7Clabel:X%7C${this.Lat},${this.Longi}&key=AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc`;
+    // Google Static Maps key kept inline for now — same rotation task applies as
+    // to google_text_search.php but requires a build-time injection mechanism.
+    const staticMapKey = "AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc";
+    let static_map = `https://maps.googleapis.com/maps/api/staticmap?center=${this.Lat},${this.Longi}&zoom=13&size=600x360&maptype=roadmap&markers=size:mid%7Ccolor:0x2F6FE5%7Clabel:X%7C${this.Lat},${this.Longi}&key=${staticMapKey}`;
     if (path != null) {
-      static_map = `https://maps.googleapis.com/maps/api/staticmap?size=400x300&maptype=roadmap&path=color:0xff0000ff|weight:4${path}&key=AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc`;
-      if (this.PType == "Polygon")
-        static_map = `https://maps.googleapis.com/maps/api/staticmap?size=400x300&maptype=roadmap&path=fillcolor:0x0000FF33%7Ccolor:0x0000ff33%|weight:2${path}&key=AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc`;
+      static_map = `https://maps.googleapis.com/maps/api/staticmap?size=600x360&maptype=roadmap&path=color:0x2F6FE5ff|weight:4${path}&key=${staticMapKey}`;
+      if (this.PType == "Polygon") {
+        static_map = `https://maps.googleapis.com/maps/api/staticmap?size=600x360&maptype=roadmap&path=fillcolor:0x2F6FE533%7Ccolor:0x2F6FE555|weight:2${path}&key=${staticMapKey}`;
+      }
     }
+
     const photoTouse = this.Photo_m !== "" ? this.Photo_m : this.Photo;
     const img = Common.getImageURL(photoTouse, fb_path, true);
-    let html_doc = ""; //"<style> span { color: rgb(50, 141, 245); font-weight: 500;} </style>";
-    // if (window.web_app == true) {
-    //   html_doc = `<p><h5>${this.Name}</span></h5></p>`;
-    //   html_doc += `<p style="text-align:center;"><img src="${img}" alt="Image" style="width:100%; max-width:700px; height:auto; border-radius:10%"></img></p>`;
-    //   html_doc += `<p style="text-align:center;"><a href="maplink:${this.ID}||"><img src="${static_map}" alt="Map" width="300"></img></a></p>`;
-    // } else {
-    html_doc += `<p><h3>${this.Name}</h3></p>`;
-    html_doc += `<p style="text-align:center;"><img src="${img}" alt="Image" style="width:100%; width:100%; max-width:700px; height:auto; border-radius:10%"></img></p>`;
-    html_doc += `<p style="text-align:center;"><a href="maplink:${this.ID}||"><img src="${static_map}" alt="Map" style="width:100%; max-width:700px; height:auto;"></img></a></p>`;
-    // }
 
-    if (text != null) {
-      text = text.replace(/\n/gi, "<br/>");
-      html_doc += `<p>${text}</span></p>`;
+    // Semantic palette mirrored from src/theme/tokens.js so the HTML inside
+    // HTMLReader matches the native UI token vocabulary.
+    const css = `
+      <style>
+        :root {
+          --bg: #FAFAFA;
+          --surface: #FFFFFF;
+          --surface-sunken: #F4F4F5;
+          --on-bg: #18181B;
+          --on-surface: #18181B;
+          --on-surface-muted: #71717A;
+          --on-surface-faint: #A1A1AA;
+          --border: #E4E4E7;
+          --accent: #2F6FE5;
+          --radius-lg: 20px;
+          --radius-md: 10px;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+          margin: 0;
+          padding: 0;
+          background: var(--bg);
+          color: var(--on-bg);
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+            "Helvetica Neue", Arial, sans-serif;
+          font-size: 16px;
+          line-height: 1.55;
+          -webkit-font-smoothing: antialiased;
+        }
+        body { padding: 20px 20px 48px; }
+        h1 {
+          font-size: 28px;
+          font-weight: 700;
+          letter-spacing: -0.5px;
+          margin: 0 0 16px 0;
+          color: var(--on-bg);
+        }
+        .media {
+          border-radius: var(--radius-lg);
+          overflow: hidden;
+          background: var(--surface-sunken);
+          margin-bottom: 16px;
+        }
+        .media img {
+          display: block;
+          width: 100%;
+          height: auto;
+          object-fit: cover;
+        }
+        .map-link { display: block; }
+        .description {
+          color: var(--on-surface);
+          margin: 16px 0;
+          font-size: 16px;
+        }
+        .links {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin: 16px 0 20px;
+        }
+        .links a {
+          display: inline-flex;
+          align-items: center;
+          padding: 10px 16px;
+          background: var(--accent);
+          color: #ffffff;
+          text-decoration: none;
+          border-radius: var(--radius-md);
+          font-weight: 600;
+          font-size: 14px;
+        }
+        .links a.secondary {
+          background: var(--surface);
+          color: var(--on-surface);
+          border: 1px solid var(--border);
+        }
+        .meta {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-lg);
+          padding: 4px 16px;
+          margin-top: 12px;
+        }
+        .meta-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 16px;
+          padding: 12px 0;
+          border-top: 1px solid var(--border);
+        }
+        .meta-row:first-child { border-top: 0; }
+        .meta-label {
+          color: var(--on-surface-muted);
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.6px;
+          flex-shrink: 0;
+          min-width: 92px;
+        }
+        .meta-value {
+          color: var(--on-surface);
+          font-size: 14px;
+          text-align: right;
+          flex: 1;
+          word-break: break-word;
+        }
+        .meta-value.muted { color: var(--on-surface-faint); }
+        .section-title {
+          font-size: 11px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+          color: var(--on-surface-muted);
+          margin: 28px 0 8px 4px;
+        }
+      </style>
+    `;
+
+    const escapeHtml = (v) => {
+      if (v == null) return "";
+      return String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    };
+    const displayValue = (v) => {
+      const s = (v ?? "").toString().trim();
+      if (s === "" || s === "null" || s === "undefined") {
+        return '<span class="muted">—</span>';
+      }
+      return escapeHtml(s);
+    };
+    const yesNo = (v) => (v === true ? "Yes" : "No");
+
+    const lat = parseFloat(this.Lat);
+    const lng = parseFloat(this.Longi);
+    const hasCoords = !Number.isNaN(lat) && !Number.isNaN(lng);
+    const locationValue = hasCoords
+      ? `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+      : '<span class="muted">Not applicable</span>';
+
+    const categories = guide.categoryNamesFromIDs(this.Category, ", ") || "";
+    const groups = guide.groupNamesFromIDs(this.Group, ", ") || "";
+
+    let description = "";
+    if (text != null && text.toString().trim() !== "") {
+      description = `<p class="description">${text
+        .toString()
+        .replace(/\n/gi, "<br/>")}</p>`;
     }
+
+    let linksHtml = "";
     if (this.Hlink !== "") {
-      //console.log("this.Hlink", this.Hlink);
-      const links = this.Hlink.split(";");
-      links.forEach((link) => {
-        if (link.includes("|")) {
-          const link_parts = link.split("|");
-          html_doc += `<a style="font-size: ${font_size};" href="urllink:${link_parts[1]}">${link_parts[0]}</a><br><br>`;
-        } else html_doc += `<a style="font-size: ${font_size};" href="urllink:${link}">More information</a><br><br>`;
-      });
-      // if (this.Hlink.includes(";")) {
-      //   const links = this.Hlink.split(";");
-      //   links.forEach((link) => {
-      //     if (link.includes("|")) {
-      //       const link_parts = link.split("|");
-      //       html_doc += `<a href="${urllink:link_parts[1]}">${link_parts[0]}</a><br><br>`;
-      //     }
-      //   });
-      // } else if (this.Hlink.includes("|")) {
-      //   const link_parts = this.Hlink.split("|");
-      //console.log("link_parts", link_parts);
-      //   for (let z = 0; z < link_parts.length / 2; z++) {
-      //     html_doc += `<a href="urllink:${link_parts[z * 2 + 1]}">${link_parts[z * 2]}</a><br><br>`;
-      //console.log("links", `<a href="urllink:${link_parts[z * 2 + 1]}">${link_parts[z * 2]}</a><br><br>`);
-      //   }
-      // } else html_doc += `<a href="urllink:${this.Hlink}">More information</a><br><br>`;
+      const parts = this.Hlink.split(";")
+        .map((link) => {
+          if (link.includes("|")) {
+            const pieces = link.split("|");
+            return `<a href="urllink:${escapeHtml(pieces[1])}">${escapeHtml(
+              pieces[0]
+            )}</a>`;
+          }
+          return `<a href="urllink:${escapeHtml(link)}">More information</a>`;
+        })
+        .filter(Boolean);
+      if (parts.length > 0) {
+        linksHtml = `<div class="links">${parts.join("")}</div>`;
+      }
     }
-    //if (this.URL != "") html_doc += `<a href="urllink:${this.URL}">Website</a><br><br>`;
-    //console.log("this.Lat, this.Longi", this.Lat, this.Longi);
-    html_doc += `<div style="font-size: ${font_size};">`;
-    if (typeof parseFloat(this.Lat) !== "undefined")
-      html_doc += `<span style="color: rgb(50, 141, 245);">Location:</span> <span>${parseFloat(this.Lat).toFixed(
-        6
-      )},${parseFloat(this.Longi).toFixed(6)}<br/>`;
-    else html_doc += `<span style="color: rgb(50, 141, 245);">Location:Not applicable`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Categories:</span> ${guide.categoryNamesFromIDs(
-      this.Category,
-      "<br/>"
-    )}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Groups:</span> ${guide.groupNamesFromIDs(
-      this.Group,
-      "<br/>"
-    )}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Address:</span> ${this.Address}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">City:</span> ${this.City}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Country:</span> ${this.Country}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Phone:</span> ${this.Phone}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Visited:</span> ${this.Visited === true ? "Yes" : "No"}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Favorite:</span> ${
-      this.Favorite === true ? "Yes" : "No"
-    }<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Must See:</span> ${this.MustSee === true ? "Yes" : "No"}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Hidden:</span> ${this.Hidden === true ? "Yes" : "No"}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Rating:</span> ${this.Rating}<br/>`;
-    html_doc += `<span style="color: rgb(50, 141, 245);">Email:</span> ${this.Email}<br/>`;
 
-    html_doc += `<span style="color: rgb(50, 141, 245);">Dates: </span>`;
-    if (typeof scheduledDates != "undefined") {
-      scheduledDates.forEach((date) => {
-        html_doc += `${date}<br/>`;
-      });
+    let datesHtml = "";
+    if (scheduledDates && scheduledDates.length > 0) {
+      datesHtml = scheduledDates.map((d) => escapeHtml(d)).join("<br/>");
+    } else {
+      datesHtml = '<span class="muted">—</span>';
     }
-    html_doc += `</p>`;
-    html_doc += `</div>`;
-    //</body></html>`;
-    //console.log(html_doc);
-    return html_doc;
+
+    return `
+      ${css}
+      <h1>${escapeHtml(this.Name)}</h1>
+      <div class="media">
+        <img src="${img}" alt="${escapeHtml(this.Name)}" />
+      </div>
+      <a class="map-link" href="maplink:${this.ID}||">
+        <div class="media">
+          <img src="${static_map}" alt="Map" />
+        </div>
+      </a>
+      ${description}
+      ${linksHtml}
+      <div class="section-title">Details</div>
+      <div class="meta">
+        <div class="meta-row">
+          <span class="meta-label">Location</span>
+          <span class="meta-value">${locationValue}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Categories</span>
+          <span class="meta-value">${displayValue(categories)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Groups</span>
+          <span class="meta-value">${displayValue(groups)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Address</span>
+          <span class="meta-value">${displayValue(this.Address)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">City</span>
+          <span class="meta-value">${displayValue(this.City)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Country</span>
+          <span class="meta-value">${displayValue(this.Country)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Phone</span>
+          <span class="meta-value">${displayValue(this.Phone)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Email</span>
+          <span class="meta-value">${displayValue(this.Email)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Rating</span>
+          <span class="meta-value">${displayValue(this.Rating)}</span>
+        </div>
+      </div>
+      <div class="section-title">Flags</div>
+      <div class="meta">
+        <div class="meta-row">
+          <span class="meta-label">Visited</span>
+          <span class="meta-value">${yesNo(this.Visited)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Favorite</span>
+          <span class="meta-value">${yesNo(this.Favorite)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Must see</span>
+          <span class="meta-value">${yesNo(this.MustSee)}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Hidden</span>
+          <span class="meta-value">${yesNo(this.Hidden)}</span>
+        </div>
+      </div>
+      <div class="section-title">Scheduled</div>
+      <div class="meta">
+        <div class="meta-row">
+          <span class="meta-label">Dates</span>
+          <span class="meta-value">${datesHtml}</span>
+        </div>
+      </div>
+    `;
   }
 
   getFirstHLink() {

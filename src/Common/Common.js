@@ -778,27 +778,95 @@ export default class Common {
     return guides_to_display;
   };
   static purchaseTicketsHTML(AppSettings, creator_info, owner_info, user_info) {
-    //console.log("owner_info", owner_info);
-    //console.log("user_info", user_info);
-    //if (creator_info == null) if (owner_info != null) creator_info = owner_info;
-    // if (owner_info == null) if (creator_info != null) owner_info = creator_info;
-    // if (user_info == null) if (owner_info != null) user_info = owner_info;
     if (creator_info == null) creator_info = { uid: "no_creator_info", affiliate_program: true };
-    //console.log("creator_info", creator_info);
     let marker = AppSettings.travel_payouts_marker;
     if (marker == null) marker = "292121";
     let sid = creator_info.affiliate_program === true ? creator_info.uid : "non_participating";
-    // This is for tracking sub accounts i.e users
-    //let travel_payouts_marker_sid = `${marker}.${sid}`;
     let travel_payouts_marker_sid = `${marker}`;
     let html = AppSettings.tickets;
     html = html.replace(/292121/g, travel_payouts_marker_sid);
-    //console.log(html);
-    // console.log(
-    //   `purchaseTicketsHTML creator: ${creator}/${percent_1}, owner: ${owner}/${percent_2}, user: ${user}/${percent_3}, andiamo: ${andiamo}, travel_payouts_marker: ${travel_payouts_marker}`
-    // );
 
-    return html;
+    // Normalize the server-sent HTML with a design-token CSS override so
+    // whatever shape the Tickets content takes renders in the modernized
+    // typography/spacing/color vocabulary. Safe against any body content
+    // because selectors are scoped to body-level elements.
+    const cssOverride = `
+      <style>
+        :root {
+          --bg: #FAFAFA;
+          --surface: #FFFFFF;
+          --surface-sunken: #F4F4F5;
+          --on-bg: #18181B;
+          --on-surface: #18181B;
+          --on-surface-muted: #71717A;
+          --border: #E4E4E7;
+          --accent: #2F6FE5;
+          --radius-lg: 20px;
+          --radius-md: 10px;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: var(--bg) !important;
+          color: var(--on-bg) !important;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+            "Helvetica Neue", Arial, sans-serif !important;
+          font-size: 16px !important;
+          line-height: 1.55 !important;
+          -webkit-font-smoothing: antialiased;
+        }
+        body {
+          padding: 24px 20px 48px !important;
+        }
+        h1, h2, h3 {
+          color: var(--on-bg) !important;
+          letter-spacing: -0.3px;
+          line-height: 1.2;
+          margin: 32px 0 12px 0;
+        }
+        h1 { font-size: 28px; font-weight: 700; margin-top: 0; }
+        h2 { font-size: 22px; font-weight: 700; }
+        h3 { font-size: 18px; font-weight: 600; }
+        p {
+          color: var(--on-surface);
+          margin: 0 0 16px 0;
+          line-height: 1.6;
+        }
+        a {
+          color: var(--accent) !important;
+          text-decoration: none !important;
+          font-weight: 600;
+        }
+        a:hover { text-decoration: underline !important; }
+        img {
+          max-width: 100% !important;
+          height: auto !important;
+          border-radius: var(--radius-lg);
+          display: block;
+          margin: 16px auto;
+        }
+        hr {
+          border: 0;
+          border-top: 1px solid var(--border);
+          margin: 28px 0;
+        }
+        iframe, embed, object {
+          max-width: 100% !important;
+          border-radius: var(--radius-md);
+          border: 1px solid var(--border);
+          margin: 12px 0;
+        }
+        table {
+          width: 100% !important;
+          max-width: 100% !important;
+          border-collapse: collapse;
+          margin: 16px 0;
+        }
+      </style>
+    `;
+
+    return cssOverride + html;
 
     // let html = AppSettings.tickets;
     let travel_payouts_marker = AppSettings.travel_payouts_marker_2;

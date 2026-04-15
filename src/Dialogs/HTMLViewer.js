@@ -1,7 +1,9 @@
 import { Component } from "react";
-import { View, TouchableOpacity } from "react-native";
+import { View, Pressable } from "react-native";
 import { connect } from "react-redux";
 import { FontAwesome } from "@expo/vector-icons";
+import { Screen } from "../components/primitives";
+import { SEMANTIC_COLORS, SPACING } from "../theme";
 import {
   showPlaceInMap,
   togglePlaceAsFavorite,
@@ -23,8 +25,6 @@ import {
   getMapToDisplay,
 } from "../Store/Actions/Actions";
 import HTMLReader from "../components/HTMLReader";
-import { COLORS } from "../Common/Common";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 class HTMLViewer extends Component {
   webview = null;
@@ -45,15 +45,20 @@ class HTMLViewer extends Component {
     console.log("params :", route, _title);
     navigation.setOptions({
       title: _title,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: SEMANTIC_COLORS.accent,
+      headerBackTitle: "",
+      headerBackButtonDisplayMode: "minimal",
       headerRight: () =>
         edit_callback ? (
-          <TouchableOpacity onPress={() => edit_callback()}>
-            <View style={{ marginRight: 20 }}>
-              <FontAwesome name="edit" size={26} color={COLORS.BLUE} />
-            </View>
-          </TouchableOpacity>
+          <Pressable
+            onPress={() => edit_callback()}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Edit"
+            style={{ marginRight: SPACING.lg }}
+          >
+            <FontAwesome name="edit" size={22} color={SEMANTIC_COLORS.accent} />
+          </Pressable>
         ) : null,
     });
 
@@ -77,14 +82,10 @@ class HTMLViewer extends Component {
 
   render() {
     let html = this.state.html;
-    //console.log("HTMLViewer", html);
     return (
-      <SafeAreaView
-        style={{ flex: 1, height: "100%", width: "100%" }}
-        edges={["bottom"]}
-      >
-        <HTMLReader html={html} nav={this.props.navigation}></HTMLReader>
-      </SafeAreaView>
+      <Screen padded={false} keyboardAvoiding={false} edges={["bottom"]}>
+        <HTMLReader html={html} nav={this.props.navigation} />
+      </Screen>
     );
   }
 }

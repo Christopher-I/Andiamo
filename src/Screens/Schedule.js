@@ -480,87 +480,74 @@ class Schedule extends Component {
   };
 
   renderItem = (item, key) => {
-    // console.log("renderItem", item);
     const time = `${Common.formatTimeLuxon(
       item.Start,
       null
     )} - ${Common.formatTimeLuxon(item.End, null)}`;
 
-    // var dateTimeStart = DateTime.fromISO(item.Start);
-    // var dateTimeEnd = DateTime.fromISO(item.End);
-    // const time = `${dateTimeStart.hour}:${dateTimeStart.minute.toString().padStart(2, "0")} - ${
-    //   dateTimeEnd.hour
-    // }:${dateTimeEnd.minute.toString().padStart(2, "0")}`;
     return (
       <DraxView
         key={key}
         longPressDelay={250}
         payload={item}
-        style={styles.draggable}
-        onDragStart={() => {
-          this.handleDragStart(item);
-        }}
-        // onReceiveDragDrop={() => {
-        //   this.handleDrop(item);
-        // }}
+        onDragStart={() => this.handleDragStart(item)}
         onReceiveDragDrop={({ dragged: { payload } }) => {
           this.handleDrop(payload, item);
         }}
-        onDragDrop={() => {
-          return DraxSnapbackTargetPreset.None;
-        }}
+        onDragDrop={() => DraxSnapbackTargetPreset.None}
       >
-        <View flex={1} style={GlobalStyles.roundedViewThin} key={`V${key}`}>
+        <View style={eventStyles.card}>
           <TouchableOpacity
-            style={[styles.item]}
             onPress={() => this.createEventMenu(item)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.Subject}, ${time}`}
+            style={eventStyles.cardInner}
           >
-            {/* this.eventClicked(item)}> */}
-            <View flex={1} flexDirection="row" alignItems="center">
-              <View flex={6} marginLeft={5} marginRight={10}>
-                <View
-                  style={{
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
-                  <View marginRight={10}>
-                    <Text style={styles.timeText}>{time}</Text>
-                  </View>
-                  <TouchableOpacity onPress={() => this.editEventDetails(item)}>
-                    <FontAwesome
-                      name="edit"
-                      size={30}
-                      color="rgba(53,152,219,1)"
-                    />
-                  </TouchableOpacity>
-                  <View marginRight={10}></View>
-                  <TouchableOpacity onPress={() => this._createEventMenu(item)}>
-                    {/* / size={30} color="rgba(53,152,219,1)" /> */}
-                    <Ionicons
-                      name="menu"
-                      size={30}
-                      color="rgba(53,152,219,1)"
-                    />
-                  </TouchableOpacity>
-                </View>
-                <Text
-                  style={styles.infoText}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {item.Subject}
-                </Text>
-              </View>
-              <View flex={1} justifyContent="flex-end">
+            <View style={eventStyles.timeRow}>
+              <Text style={eventStyles.timeText}>{time}</Text>
+              <View style={{ flex: 1 }} />
+              <TouchableOpacity
+                onPress={() => this.editEventDetails(item)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Edit event"
+                style={eventStyles.iconButton}
+              >
+                <FontAwesome
+                  name="edit"
+                  size={16}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => this._createEventMenu(item)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Event menu"
+                style={eventStyles.iconButton}
+              >
+                <Ionicons
+                  name="ellipsis-horizontal"
+                  size={18}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                />
+              </TouchableOpacity>
+              <View style={eventStyles.dragGrip}>
                 <MaterialIcons
                   name="drag-indicator"
-                  size={30}
-                  color="rgba(53,152,219,1)"
+                  size={20}
+                  color={SEMANTIC_COLORS.onSurfaceFaint}
                 />
               </View>
             </View>
+            <Text
+              variant="body"
+              style={eventStyles.subject}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
+              {item.Subject}
+            </Text>
           </TouchableOpacity>
         </View>
       </DraxView>
@@ -1698,6 +1685,49 @@ const schedStyles = StyleSheet.create({
   },
   loadingDay: {
     marginBottom: SPACING.xl,
+  },
+});
+
+const eventStyles = StyleSheet.create({
+  card: {
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderRadius: RADIUS.md,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    marginBottom: SPACING.sm,
+  },
+  cardInner: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+  },
+  timeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  timeText: {
+    fontSize: FONT_SIZE.md,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurface,
+    letterSpacing: -0.2,
+  },
+  iconButton: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.sm,
+  },
+  dragGrip: {
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: SPACING.xs,
+  },
+  subject: {
+    color: SEMANTIC_COLORS.onSurfaceMuted,
   },
 });
 

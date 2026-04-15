@@ -6,6 +6,54 @@ Pair with `CLAUDE.md` (ground-truth context) and `DESIGN_TOKENS_PLAN.md` (the ea
 
 ---
 
+## 2026-04-16 — Round-two polish: ModalMenu, Schedule rows, Place details HTML, Tickets HTML
+
+On-device verification of the first visible-screen pass surfaced four things the earlier sweep didn't touch. All of them fixed in one batch.
+
+### ModalMenu bottom sheet
+**Files:** `src/components/ModalMenu.js`
+
+**Change:** This is the shared modal used for every edit/filter/sort/user menu on every bottom-tab screen, so the single-file payoff is enormous. The old modal was a centered white card with `swipeDirection="left"` and a plain `TouchableOpacity` list — labels were `#000` body text on `#fff`, no dividers, no tap feedback, no accessibility labels, and the header title was a blue `placeNameText` that didn't match any of the new toolbars.
+
+**New shape:** bottom sheet that slides up from the bottom (`justifyContent: flex-end`, `swipeDirection="down"`, `onSwipeComplete`), white surface with a 28px top radius and a `DIFFUSION_SHADOW`, grabber bar centered at the top, an uppercase muted micro-label section title ("EDIT MENU", "PLACE OPTIONS", ...), and menu items rendered as `Pressable` rows with thin zinc dividers. Icon lives in a fixed 28px gutter so the labels line up. Pressing a row tints the background with `surfaceSunken` + corner radius for tactile feedback. Every row gets `accessibilityRole="button"` + `accessibilityLabel`. `useNativeDriverForBackdrop` + `propagateSwipe` for smoother dismissal.
+
+**Preserved:** the entire `handleMenu` / `toggleModal` / `menuList` prop shape (so every call site across GuideDownload, Places, Map, Schedule, MainScreen keeps working without a single edit), every business method on the class, the Redux wiring, and the `{ label, icon, method, visible }` menu item contract.
+
+### Schedule appointment row cards
+**Files:** `src/Screens/Schedule.js`
+
+**Change:** The outer Schedule shell was modernized in the earlier pass, but `renderItem` — a separate class method that builds each appointment row inside a `DraxView` — was left untouched. Those rows were the "10:00 - 13:00 [edit] [menu] / Uffizi" blocks from the screenshot. Replaced with a `surface`-backed card with `border` + `RADIUS.md`, a compact time row (time → spacer → edit icon → ellipsis icon → drag grip), and the subject rendered as muted body text underneath. Edit and menu become 32×32 pressable icon buttons with `onSurfaceMuted`-colored glyphs. Drag grip uses `onSurfaceFaint`. Drax wiring — `payload`, `longPressDelay`, `onDragStart → handleDragStart`, `onReceiveDragDrop → handleDrop`, `DraxSnapbackTargetPreset.None` — is preserved exactly, so schedule item reordering still works.
+
+### Place Attributes HTML
+**Files:** `src/Models/Place.js`, `src/Dialogs/HTMLViewer.js`
+
+**Change:** The "Place Attributes" screen (title "Bargello" in the screenshot) is `HTMLViewer` rendering `Place.createPlaceDetailsHTML()`. The old template strung together chunks with inline `<span style="color: rgb(50, 141, 245);">` labels and no layout structure, producing a plain wall of blue labels over black values.
+
+`createPlaceDetailsHTML` is rewritten as a single HTML document with a `<style>` block that mirrors the native app's SEMANTIC_COLORS palette as CSS custom properties. The template is now structured:
+- Large H1 title with tight tracking and zinc-950 color.
+- Clipped media container for the place photo with `RADIUS_LG.card` equivalent.
+- Clipped media container for the static Google map (tinted with the accent color instead of the old red).
+- Optional description paragraph.
+- Link chip row — every `Hlink` becomes an accent-filled button-shaped `<a>`.
+- Two "Details" + "Flags" meta card blocks with label-above-value rows, label in uppercase micro-caps `onSurfaceMuted`, value right-aligned `onSurface`. Null/empty values render as a muted em dash.
+- Scheduled dates block.
+- `escapeHtml` helper applied to every interpolated user value so place names with `&`, `<`, `>` don't break the DOM.
+
+`HTMLViewer` also gets the v7-compatible `headerBackButtonDisplayMode: "minimal"` + `headerBackTitle: ""` fix for the "BottomTabs" back label bug, `SafeAreaView + GlobalStyles.container` → `<Screen>`, and the edit `TouchableOpacity` header button becomes a `Pressable` with real accessibility props and the `accent` semantic color.
+
+**Known deferred:** the Google Static Maps API key is still hardcoded inline in `createPlaceDetailsHTML` (same original key as the PHP endpoints). Rotating it requires a build-time injection mechanism since the method runs client-side. Flagged in the code with a comment. Same rotation task applies to `app.json`'s `ios.config.googleMapsApiKey` and `android.config.googleMaps.apiKey`.
+
+### Tickets HTML typography override
+**Files:** `src/Common/Common.js`
+
+**Change:** The Tickets tab content is not generated in code — it comes from `AppSettings.tickets` (server-side HTML delivered by the PHP backend). `Common.purchaseTicketsHTML` was just doing a marker replacement and returning the raw HTML. That's why the tab still looked like 2018 — the server's template has mixed fonts, small text, misaligned images, and low-contrast descriptions.
+
+Rather than touching the server template, the function now prepends a scoped `<style>` override block that sets the system font stack, zinc text color, `RADIUS_LG` corners on images, accent-color links, and consistent paragraph spacing on whatever HTML the server sends. The selectors target plain body tags (`html`, `body`, `h1-h3`, `p`, `a`, `img`, `iframe`, `table`, `hr`) with `!important` so they survive against the inline styles in the server HTML. Any image wider than the viewport gets a max-width clamp and rounded corners.
+
+**Preserved:** the `marker` / `sid` / `travel_payouts_marker` resolution logic, the unreachable-but-present downstream branch, every argument and return value contract.
+
+---
+
 ## 2026-04-16 — MainScreen app-bar modernization
 
 **Files:** `src/Screens/MainScreen.js`

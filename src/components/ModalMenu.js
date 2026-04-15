@@ -1,6 +1,16 @@
 import { Component } from "react";
-import { StyleSheet, View, ScrollView, Alert, TouchableOpacity, Linking } from "react-native";
-import { Text } from "native-base";
+import { StyleSheet, View, ScrollView, Alert, Pressable, Linking } from "react-native";
+import { Text } from "./primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  RADIUS_LG,
+  BORDER_WIDTH,
+  DIFFUSION_SHADOW,
+  FONT_SIZE,
+  FONT_WEIGHT,
+} from "../theme";
 import Common from "../Common/Common";
 import { connect } from "react-redux";
 import {
@@ -308,108 +318,143 @@ class ModalMenu extends Component {
   };
 
   render() {
-    let menuList = this.props.menuList;
-    //if (menuList == null)
-    //menuList = this.createPlaceMenu();
-    //console.log("menuList", menuList);
+    const menuList = this.props.menuList || [];
     const menu_items = menuList.filter((menu) => menu.visible == true);
-
     for (let i = 0; i < menu_items.length; i++) {
       menu_items[i].key = (i + 1).toString();
     }
-    //console.log("menu_items", menu_items);
-    let local_photo = true;
-    let place = this.props.ModalMenuPlace;
-    let photo_uri = null;
-    let heading = this.props.heading;
-    let menu_image = this.props.menu_image;
-    let place_name = "";
-    if (place != null) {
-      photo_uri = Common.getImageURL(place.Photo, Common.getFBPath(this.props.guide_id, this.props.user_info), true);
-      if (typeof photo_uri == "string" || photo_uri === null) local_photo = false;
-      place_name = place.Name;
-    }
-    //console.log("place", place);
+    const heading = this.props.heading;
 
     return (
-      <View>
-        <View>
-          <Modal
-            isVisible={this.props.isVisible}
-            hasBackdrop={true}
-            onBackdropPress={this.toggleModal}
-            backdropOpacity={0.36}
-            swipeDirection="left"
-            animationInTiming={1}
-            animationOutTiming={1}
+      <Modal
+        isVisible={this.props.isVisible}
+        hasBackdrop
+        onBackdropPress={this.toggleModal}
+        backdropOpacity={0.45}
+        backdropColor={SEMANTIC_COLORS.palette.zinc900}
+        swipeDirection="down"
+        onSwipeComplete={this.toggleModal}
+        useNativeDriverForBackdrop
+        propagateSwipe
+        style={menuStyles.modal}
+        animationInTiming={220}
+        animationOutTiming={180}
+      >
+        <View style={menuStyles.sheet}>
+          <View style={menuStyles.grabber} />
+          {heading ? (
+            <Text variant="caption" style={menuStyles.heading}>
+              {heading}
+            </Text>
+          ) : null}
+          <ScrollView
+            style={menuStyles.scroll}
+            contentContainerStyle={menuStyles.scrollContent}
+            showsVerticalScrollIndicator={false}
           >
-            <View style={styles.roundedView}>
-              {/* {place != null ? (
-                <View style={styles.placeHeaderView}>
-                  <View>
-                    <Text style={styles.placeNameText} numberOfLines={1} ellipsizeMode="tail">
-                      {place_name}
-                    </Text>
-                  </View>
-                  <View>
-                    {local_photo ? (
-                      <Image style={styles.image} source={photo_uri}></Image>
-                    ) : (
-                      <Image style={styles.image} source={{ uri: photo_uri }}></Image>
-                    )}
-                  </View>
-                </View>
-              ) : (
-                <View style={styles.headerView}>
-                  {menu_image != null ? <View>{menu_image}</View> : null}
-                  {heading != null ? (
-                    <View marginLeft={5}>
-                      <Text style={styles.placeNameText}>{heading}</Text>
-                    </View>
-                  ) : null}
-                  {photo_uri != null ? (
-                    <View>
-                      {local_photo ? (
-                        <Image style={styles.image} source={photo_uri}></Image>
-                      ) : (
-                        <Image style={styles.image} source={{ uri: photo_uri }}></Image>
-                      )}
-                    </View>
-                  ) : null}
-                </View>
-              )} */}
-              <View style={styles.placeHeaderView}>
-                <View>
-                  <Text style={styles.placeNameText} numberOfLines={1} ellipsizeMode="tail">
-                    {heading}
-                  </Text>
-                </View>
-              </View>
-
-              <ScrollView>
-                {menu_items.map((menu) => (
-                  <TouchableOpacity
-                    key={menu.key}
-                    onPress={() => {
-                      this.handleMenu(menu);
-                    }}
-                  >
-                    <View justifyContent={"left"} alignItems={"left"} marginBottom={10}>
-                      <View flexDirection="row">
-                        {menu.icon}
-                        <Text style={styles.menuText}>{menu.label}</Text>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          </Modal>
+            {menu_items.map((menu, idx) => (
+              <Pressable
+                key={menu.key}
+                onPress={() => this.handleMenu(menu)}
+                accessibilityRole="button"
+                accessibilityLabel={menu.label}
+                style={({ pressed }) => [
+                  menuStyles.row,
+                  idx === 0 && menuStyles.rowFirst,
+                  idx === menu_items.length - 1 && menuStyles.rowLast,
+                  pressed && menuStyles.rowPressed,
+                ]}
+              >
+                {menu.icon ? (
+                  <View style={menuStyles.rowIcon}>{menu.icon}</View>
+                ) : (
+                  <View style={menuStyles.rowIconPlaceholder} />
+                )}
+                <Text
+                  variant="body"
+                  style={menuStyles.rowLabel}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {menu.label}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
         </View>
-      </View>
+      </Modal>
     );
   }
 }
+
+const menuStyles = StyleSheet.create({
+  modal: {
+    justifyContent: "flex-end",
+    margin: 0,
+  },
+  sheet: {
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderTopLeftRadius: RADIUS_LG.cardLarge,
+    borderTopRightRadius: RADIUS_LG.cardLarge,
+    paddingTop: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+    paddingBottom: SPACING.xxl,
+    maxHeight: "85%",
+    ...DIFFUSION_SHADOW,
+  },
+  grabber: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: SEMANTIC_COLORS.border,
+    alignSelf: "center",
+    marginBottom: SPACING.lg,
+  },
+  heading: {
+    textAlign: "center",
+    marginBottom: SPACING.lg,
+    textTransform: "uppercase",
+    letterSpacing: 1.2,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurfaceMuted,
+  },
+  scroll: {
+    marginHorizontal: -SPACING.xs,
+  },
+  scrollContent: {
+    paddingBottom: SPACING.md,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.sm,
+    borderTopWidth: BORDER_WIDTH.thin,
+    borderTopColor: SEMANTIC_COLORS.border,
+    gap: SPACING.md,
+  },
+  rowFirst: {
+    borderTopWidth: 0,
+  },
+  rowLast: {},
+  rowPressed: {
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.md,
+  },
+  rowIcon: {
+    width: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowIconPlaceholder: {
+    width: 28,
+  },
+  rowLabel: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+  },
+});
 
 const styles = StyleSheet.create({
   roundedView: {
