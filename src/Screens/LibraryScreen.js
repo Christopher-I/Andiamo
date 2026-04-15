@@ -58,12 +58,34 @@ class LibraryScreen extends Component {
 
   selectGuide = (guide_id) => {
     if (!this.props.GuidesList) return;
-    const guide_json = this.props.GuidesList.get_guide_json(guide_id);
-    if (!guide_json) return;
+    const raw = this.props.GuidesList.get_guide_json(guide_id);
+    if (!raw) return;
+
+    // get_guide_json returns either a JSON string or an already-parsed object
+    // depending on how the guide was hydrated. Defensively handle both —
+    // decodeGuideFb wants the parsed object and the action creator wants the
+    // JSON string for persistence.
+    let guide_obj;
+    let guide_json;
+    try {
+      if (typeof raw === "string") {
+        guide_json = raw;
+        guide_obj = JSON.parse(raw);
+      } else {
+        guide_obj = raw;
+        guide_json = JSON.stringify(raw);
+      }
+    } catch (e) {
+      Alert.alert("Could not open guide", "The stored guide data is invalid.");
+      return;
+    }
+
     const GuideObj = new Guide(guide_id);
-    const guide_obj = JSON.parse(guide_json);
     const decoded = GuideObj.decodeGuideFb(guide_obj, null);
-    if (decoded !== true) return;
+    if (decoded !== true) {
+      Alert.alert("Could not open guide", "The guide could not be decoded.");
+      return;
+    }
     GuideObj.schedule.getPlaces_InSchedule();
     this.props.onDownloadGuideFb(
       guide_id,
