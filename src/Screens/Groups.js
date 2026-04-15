@@ -5,12 +5,10 @@ import {
   FlatList,
   View,
   Alert,
-  TouchableOpacity,
+  Pressable,
 } from "react-native";
-import { Text } from "native-base";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome } from "@expo/vector-icons";
-//import prompt from "react-native-prompt-android";
 import Prompt from "react-native-prompt-crossplatform";
 import {
   getGroupsToDisplay,
@@ -18,9 +16,19 @@ import {
   getMapToDisplay,
 } from "../Store/Actions/Actions";
 import Place from "../Models/Place";
-import GlobalStyles from "../CommonMobile/GlobalStyles";
-import { COLORS } from "../Common/Common";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {
+  Screen,
+  Text,
+  Skeleton,
+  EmptyState,
+} from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  SIZE,
+} from "../theme";
 
 class Groups extends Component {
   constructor(props) {
@@ -31,67 +39,63 @@ class Groups extends Component {
       add: true,
       defaultGroup: "",
     };
-    //console.log(`CategoriesScreen, manufacturer: ${this.props.manufacturer}, model: ${this.props.model}`);
   }
 
   componentDidMount() {
-    const { navigation, route } = this.props;
+    const { navigation } = this.props;
     navigation.setOptions({
       title: "Groups",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: SEMANTIC_COLORS.accent,
+      headerBackTitle: "",
+      headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
-        <View>
-          <TouchableOpacity
-            onPress={() => {
-              this.showPrompt(true, null, this);
-            }}
-          >
-            <View style={{ marginRight: 30 }}>
-              <Ionicons
-                name="add-circle-outline"
-                size={30}
-                color={COLORS.BLUE}
-              />
-            </View>
-          </TouchableOpacity>
-        </View>
+        <Pressable
+          onPress={() => this.showPrompt(true, null, this)}
+          accessibilityRole="button"
+          accessibilityLabel="Add group"
+          hitSlop={12}
+          style={styles.headerAction}
+        >
+          <Ionicons
+            name="add-circle-outline"
+            size={28}
+            color={SEMANTIC_COLORS.accent}
+          />
+        </Pressable>
       ),
     });
   }
 
   deleteGroup = (group) => {
     Alert.alert(
-      "Confirmation",
-      "Confirm Delete Group?",
+      "Delete group?",
+      "This cannot be undone.",
       [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        { text: "OK", onPress: () => this._deleteGroup(group) },
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => this._deleteGroup(group) },
       ],
-      { cancelable: false }
+      { cancelable: true }
     );
   };
 
   _group = null;
   _group_obj = null;
+
   showPrompt = (add, group, _this) => {
     _this._group_obj = group;
     if (group != null) _this._group = group.name;
-    if (add)
+    if (add) {
       _this.setState({ visiblePrompt: true, add: add, defaultGroup: "" });
-    else
+    } else {
       _this.setState({
         visiblePrompt: true,
         add: add,
         defaultGroup: group.name,
       });
+    }
   };
 
   _deleteGroup = (group) => {
-    //console.log(`Delete group: ${group.name}`);
     this.props.Guide.deleteGroup(group);
     this.props.onGetGroupsToDisplay(this.props.guide_id);
 
@@ -106,10 +110,8 @@ class Groups extends Component {
 
   addEditGroup = () => {
     if (this.state.add == true) {
-      //console.log(`Add group: ${this.state.group_name}`);
       this.props.Guide.addGroup(this.state.group_name);
     } else {
-      //console.log(`Edit group: ${this._group} ${this.state.group_name}`);
       this._group_obj.value.name = this.state.group_name;
       this.props.Guide.modifyGroup(this._group_obj.value, this._group_obj.value);
     }
@@ -120,7 +122,6 @@ class Groups extends Component {
 
     const refresh_method = this.props.route?.params?.refresh_method;
     if (refresh_method != null) {
-      //console.log(`Add group refresh_method:`);
       const gtd = this.props.Guide.getGroupsToDisplay();
       refresh_method(gtd);
     }
@@ -128,18 +129,14 @@ class Groups extends Component {
 
   chooseGroupIcon = (group) => {
     this._group_obj = group;
-    //console.log("group", group);
-    //console.log("group.value.poi_img", group.value.poi_img);
     this.props.navigation.navigate("IconsDialog", {
       callback: this.chooseGroupIconCallback,
     });
   };
 
   chooseGroupIconCallback = (icon) => {
-    //console.log("poi_img", poi_img);
     this._group_obj.value.poi_img = icon.id;
     this._group_obj.value.url = icon.value;
-
     this.props.Guide.modifyGroup(this._group_obj.value, this._group_obj.value);
     this.props.onGetGroupsToDisplay(this.props.guide_id);
   };
@@ -148,132 +145,196 @@ class Groups extends Component {
     this.setState({ group_name: text });
   };
 
-  render() {
-    // let cats = this.props.GroupsToDisplay;
-    // cats.sort((a, b) => (parseInt(a.id) > parseInt(b.id) ? 1 : -1));
-    // cats.forEach((item) => {
-    //console.log(`{ id: "${item.id}", name: "${item.name}", poi_img: "${item.value.poi_img}" },`);
-    // });
-    //console.log("GroupsToDisplay", this.props.GroupsToDisplay);
+  renderSeparator = () => <View style={styles.separator} />;
+
+  renderItem = ({ item }) => {
+    const poiImage = Place.getItemPOIImage(item.value);
+    const imageIsString = typeof poiImage === "string";
+
     return (
-      <SafeAreaView style={GlobalStyles.container}>
+      <View style={styles.row}>
+        <Pressable
+          onPress={() => this.chooseGroupIcon(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Change icon for ${item.name}`}
+          style={styles.iconWell}
+          hitSlop={8}
+        >
+          {imageIsString ? (
+            <Image style={styles.icon} source={{ uri: poiImage }} />
+          ) : (
+            <Image style={styles.icon} source={poiImage} />
+          )}
+        </Pressable>
+
+        <Pressable
+          onPress={() => this.chooseGroupIcon(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Edit icon for ${item.name}`}
+          style={styles.nameWell}
+        >
+          <Text variant="body" numberOfLines={1}>{item.name}</Text>
+        </Pressable>
+
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => this.showPrompt(false, item, this)}
+            accessibilityRole="button"
+            accessibilityLabel={`Rename ${item.name}`}
+            hitSlop={12}
+            style={styles.actionButton}
+          >
+            <FontAwesome name="edit" size={22} color={SEMANTIC_COLORS.accent} />
+          </Pressable>
+          <Pressable
+            onPress={() => this.deleteGroup(item)}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${item.name}`}
+            hitSlop={12}
+            style={styles.actionButton}
+          >
+            <Ionicons name="trash-outline" size={22} color={SEMANTIC_COLORS.danger} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  };
+
+  renderLoading = () => (
+    <View style={styles.loadingBlock}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <View key={i} style={styles.skeletonRow}>
+          <Skeleton width={SIZE.icon.md} height={SIZE.icon.md} radius={RADIUS.sm} />
+          <View style={styles.skeletonTextBlock}>
+            <Skeleton width="60%" height={14} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
+  renderEmpty = () => (
+    <EmptyState
+      title="No groups yet"
+      description="Groups help you cluster related places. Tap the plus button above to create your first one."
+      actionLabel="Add group"
+      onAction={() => this.showPrompt(true, null, this)}
+    />
+  );
+
+  render() {
+    const { GroupsToDisplay, activityIndicator } = this.props;
+    const isLoading = activityIndicator === true;
+    const isEmpty = !isLoading && (!GroupsToDisplay || GroupsToDisplay.length === 0);
+
+    return (
+      <Screen padded={false} keyboardAvoiding={false}>
         <Prompt
-          title={this.state.add == true ? "Enter Group" : "Edit Group"}
+          title={this.state.add == true ? "Add group" : "Rename group"}
           defaultValue={this.state.defaultGroup}
           inputPlaceholder=""
           placeholder="Group name"
-          submitButtonText={"Submit"}
-          cancelButtonText={"Cancel"}
-          primaryColor={"red"}
+          submitButtonText="Save"
+          cancelButtonText="Cancel"
+          primaryColor={SEMANTIC_COLORS.accent}
           isVisible={this.state.visiblePrompt}
-          onChangeText={(text) => {
-            this.catTextChanged(text);
-          }}
-          onCancel={() => {
-            this.setState({
-              promptValue: "",
-              visiblePrompt: false,
-            });
-          }}
+          onChangeText={(text) => this.catTextChanged(text)}
+          onCancel={() => this.setState({ visiblePrompt: false })}
           onSubmit={() => this.addEditGroup()}
         />
-        <View>
-          {this.props.activityIndicator == true ? (
-            <ActivityIndicator size="large" color="#0000ff" />
-          ) : (
-            <View></View>
-          )}
+
+        {isLoading ? (
+          this.renderLoading()
+        ) : isEmpty ? (
+          this.renderEmpty()
+        ) : (
           <FlatList
-            data={this.props.GroupsToDisplay}
-            keyExtractor={(item, index) => item.id}
+            data={GroupsToDisplay}
+            keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="always"
             extraData={this.props.editMode}
-            renderItem={({ item, index, drag, isActive }) => (
-              <View style={GlobalStyles.roundedView}>
-                <View flex={1} flexDirection="row" justifyContent="flex-start">
-                  <View flex={1}>
-                    <TouchableOpacity
-                      onPress={() => this.chooseGroupIcon(item)}
-                    >
-                      {/* {Place.getItemPOIImage(item.value) != null ? ( */}
-                      {typeof Place.getItemPOIImage(item.value) != "string" ? (
-                        <Image
-                          source={Place.getItemPOIImage(item.value)}
-                        ></Image>
-                      ) : (
-                        <Image
-                          style={GlobalStyles.icon}
-                          source={{ uri: Place.getItemPOIImage(item.value) }}
-                        ></Image>
-                      )}
-                      {/* <Image source={Place.getItemPOIImage(item.value)}></Image> */}
-                      {/* ) : (
-                        <Text style={{ fontSize: 16 }}>SELECT</Text>
-                      )} */}
-                    </TouchableOpacity>
-                  </View>
-                  <View flex={8} justifyContent="flex-start" marginLeft={10}>
-                    <TouchableOpacity
-                      onPress={() => this.chooseGroupIcon(item)}
-                    >
-                      <View justifyContent="flex-start" flexDirection="row">
-                        <Text
-                          style={GlobalStyles.item_text}
-                          numberOfLines={1}
-                          ellipsizeMode="tail"
-                        >{`${item.name}`}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                  <View flex={3} flexDirection="row" justifyContent="flex-end">
-                    <View
-                      flex={1}
-                      flexDirection="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                    >
-                      <View>
-                        <TouchableOpacity
-                          onPress={() => this.deleteGroup(item)}
-                        >
-                          <Ionicons
-                            name="trash-outline"
-                            size={30}
-                            color={COLORS.RED}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View marginLeft={15} marginRight={5}>
-                        <TouchableOpacity
-                          onPress={() => this.showPrompt(false, item, this)}
-                        >
-                          <FontAwesome
-                            name="edit"
-                            size={30}
-                            color={COLORS.BLUE}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            )}
+            renderItem={this.renderItem}
+            ItemSeparatorComponent={this.renderSeparator}
+            contentContainerStyle={styles.listContent}
           />
-        </View>
-      </SafeAreaView>
+        )}
+      </Screen>
     );
   }
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  headerAction: {
+    marginRight: SPACING.xl,
+  },
+  listContent: {
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xxl,
+  },
+  separator: {
+    height: BORDER_WIDTH.thin,
+    backgroundColor: SEMANTIC_COLORS.border,
+    marginHorizontal: SPACING.xl,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.lg,
+    gap: SPACING.md,
+  },
+  iconWell: {
+    width: SIZE.icon.md + SPACING.sm,
+    height: SIZE.icon.md + SPACING.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+  },
+  icon: {
+    width: SIZE.icon.md,
+    height: SIZE.icon.md,
+    resizeMode: "contain",
+  },
+  nameWell: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
+  },
+  actionButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingBlock: {
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.xl,
+  },
+  skeletonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: SPACING.lg,
+    gap: SPACING.md,
+  },
+  skeletonTextBlock: {
+    flex: 1,
+  },
+});
+
 function mapStateToProps(state) {
   return {
     GroupsToDisplay: state.theGuideReducer.GroupsToDisplay,
     Guide: state.theGuideReducer.Guide,
     guide_id: state.theGuideReducer.guide_id,
+    activityIndicator: state.theGuideReducer.activityIndicator,
   };
 }
+
 function mapDispatchToProps(dispatch) {
   return {
     onGetGroupsToDisplay: (guide_id) => dispatch(getGroupsToDisplay(guide_id)),
@@ -281,4 +342,5 @@ function mapDispatchToProps(dispatch) {
     onGetMapToDisplay: (guide_id) => dispatch(getMapToDisplay(guide_id)),
   };
 }
+
 export default connect(mapStateToProps, mapDispatchToProps)(Groups);

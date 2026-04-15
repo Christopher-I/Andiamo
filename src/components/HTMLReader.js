@@ -1263,46 +1263,142 @@ class HTMLReader extends Component {
   };
 
   render() {
-    // console.log("ContentFontZoom render: ", this.props.ContentFontZoom);
     let initHTML = this.props.html;
-    const token = "background-color: #ffffff;";
-    let bodyStyle = `body { margin: 55px; background-color: #ffffff; color: black;}`;
+    let customBgDecl = "";
+
     if (initHTML != null && typeof initHTML != "undefined") {
+      // Preserve any guide-authored <!--background-color: ...--> override
+      // so custom guide backgrounds still win.
+      const token = "background-color: #ffffff;";
       let index1 = initHTML.indexOf("<!--background-color:");
       if (index1 != -1) {
-        const b_color = initHTML.substring(
-          index1 + 4,
-          index1 + token.length + 4
-        );
-        bodyStyle = `body { margin: 55px; ${b_color} color: black;}`;
+        customBgDecl = initHTML.substring(index1 + 4, index1 + token.length + 4);
       }
-
       index1 = initHTML.indexOf("<!--background-image:");
       if (index1 != -1) {
-        const b_image = initHTML.substring(
-          index1 + 4,
-          index1 + token.length + 4
-        );
-        bodyStyle = `body { margin: 55px; ${b_image} color: black;}`;
+        customBgDecl = initHTML.substring(index1 + 4, index1 + token.length + 4);
       }
-    } else initHTML = "";
-    //const RNGHWebView = createNativeWrapper(WebView);
-    let html = initHTML;
-    //if (!initHTML.includes("<meta http-equiv=")) {
-    let fontZoom = 250 * (this.props.ContentFontZoom / 100);
-    //let imageZoom = 450 * (this.props.ContentFontZoom / 100);
-    //transform-origin: top left; transform: scale(${imageZoom});
-    //imageZoom = 4;
-    //console.log(`fontZoom ${fontZoom}`);
-    const part1Style = `<meta name="viewport" content="width=1024" 'Referer': 'com.andiamoplaces.andiamotravelapp' 'Referrer-Policy': 'strict-origin-when-cross-origin'><style type="text/css">`;
-    const part3Style = `body, td { font:normal normal ${fontZoom}%/1.2 arial, georgia, times new roman, verdana; } a {color: "#1913AB"; text-decoration: none !important;} a:visited {color: maroon;} a:active {color: red;}
-  a:hover {color: purple; background: #AFB; } .redtext {color: red;}</style>`;
-    //let html = `${part1Style} ${bodyStyle} ${part3Style}</head><body><!--START-->${initHTML}<!--FINISH--></body></html>`;
-    html = `<head>${part1Style} ${bodyStyle} ${part3Style}</head><body>${initHTML}</body></html>`;
-    //} else console.log("HTMLReader render: <meta http-equiv=");
+    } else {
+      initHTML = "";
+    }
 
-    //let html = `<font size="96">${this.state.html}</font>`; //this.state.html; //
-    console.log("HTMLReader html: ", html);
+    const fontZoom = 250 * (this.props.ContentFontZoom / 100);
+
+    // Modernized HTML scaffold — mirrors SEMANTIC_COLORS from src/theme/tokens.js
+    // so every HTML surface in the app (home, place details, tickets, help)
+    // renders in the same design system vocabulary as the native screens.
+    const head = `
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+      <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+      <style type="text/css">
+        :root {
+          --bg: #FAFAFA;
+          --surface: #FFFFFF;
+          --surface-sunken: #F4F4F5;
+          --on-bg: #18181B;
+          --on-surface: #18181B;
+          --on-surface-muted: #71717A;
+          --on-surface-faint: #A1A1AA;
+          --border: #E4E4E7;
+          --accent: #2F6FE5;
+          --accent-subtle: #E6EEFB;
+          --radius-lg: 20px;
+          --radius-md: 10px;
+        }
+        * { box-sizing: border-box; }
+        html {
+          -webkit-text-size-adjust: 100%;
+          font-size: ${fontZoom}%;
+        }
+        body {
+          margin: 0;
+          padding: 24px 20px 64px;
+          background: var(--bg);
+          ${customBgDecl}
+          color: var(--on-bg);
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+            "Helvetica Neue", Arial, sans-serif;
+          font-size: 16px;
+          line-height: 1.55;
+          -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, h5 {
+          color: var(--on-bg);
+          letter-spacing: -0.3px;
+          line-height: 1.15;
+          margin: 32px 0 14px 0;
+          font-weight: 700;
+        }
+        h1 { font-size: 34px; letter-spacing: -0.8px; margin-top: 0; }
+        h2 { font-size: 24px; }
+        h3 { font-size: 19px; font-weight: 600; color: var(--on-surface-muted); text-transform: uppercase; letter-spacing: 0.8px; font-size: 12px; margin-top: 28px; margin-bottom: 10px; }
+        h4 { font-size: 16px; font-weight: 600; }
+        p {
+          color: var(--on-surface);
+          margin: 0 0 14px 0;
+          line-height: 1.65;
+        }
+        a {
+          color: var(--accent);
+          text-decoration: none;
+          font-weight: 600;
+        }
+        a:visited { color: var(--accent); }
+        a:active { opacity: 0.7; }
+        img {
+          max-width: 100%;
+          height: auto;
+          display: block;
+          margin: 16px auto;
+          border-radius: var(--radius-lg);
+          object-fit: cover;
+        }
+        /* Two-up neighborhood tile grid — guides historically use a table or
+           stacked images for neighborhoods. Force a clean 2-col flex on any
+           image-heavy content that sits inside a paragraph with siblings. */
+        p img { margin: 8px 0; }
+        hr {
+          border: 0;
+          border-top: 1px solid var(--border);
+          margin: 28px 0;
+        }
+        table {
+          width: 100% !important;
+          max-width: 100% !important;
+          border-collapse: separate;
+          border-spacing: 10px;
+          margin: 16px 0;
+        }
+        table td {
+          vertical-align: top;
+          padding: 0;
+        }
+        table img {
+          border-radius: var(--radius-lg);
+          margin: 0;
+        }
+        blockquote {
+          margin: 20px 0;
+          padding: 16px 20px;
+          background: var(--accent-subtle);
+          border-radius: var(--radius-md);
+          color: var(--on-surface);
+        }
+        iframe, embed, object {
+          max-width: 100%;
+          border-radius: var(--radius-md);
+          border: 1px solid var(--border);
+          margin: 16px 0;
+        }
+        .redtext { color: #DC2626; }
+        ::selection {
+          background: var(--accent-subtle);
+          color: var(--on-bg);
+        }
+      </style>
+    `;
+
+    const html = `<!DOCTYPE html><html><head>${head}</head><body>${initHTML}</body></html>`;
     return (
       <View flex={1}>
         <PlaceMenu

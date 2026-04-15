@@ -22,8 +22,8 @@ class BucketList extends Component {
   static navigationOptions = ({ navigation }) => {
     return {
       title: "Bucket List",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     };
   };
   constructor(props) {

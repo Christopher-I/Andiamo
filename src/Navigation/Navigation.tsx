@@ -91,8 +91,8 @@ const screens = [
     component: Guides,
     options: {
       headerTitle: `Local Guides`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -112,7 +112,7 @@ const screens = [
     component: GuideTranslate,
     options: {
       headerTitle: "Translate Guide",
-      headerTintColor: COLORS.BLUE,
+      headerTintColor: "#2F6FE5",
     },
   },
   {
@@ -120,7 +120,7 @@ const screens = [
     component: DateTimeSelection,
     options: {
       headerTitle: "Select Date time",
-      headerTintColor: COLORS.BLUE,
+      headerTintColor: "#2F6FE5",
     },
   },
   {
@@ -128,7 +128,7 @@ const screens = [
     component: KMLInput,
     options: {
       headerTitle: "Import",
-      headerTintColor: COLORS.BLUE,
+      headerTintColor: "#2F6FE5",
     },
   },
   {
@@ -136,7 +136,7 @@ const screens = [
     component: GuideExport,
     options: {
       headerTitle: "Export Places",
-      headerTintColor: COLORS.BLUE,
+      headerTintColor: "#2F6FE5",
     },
   },
   {
@@ -144,7 +144,7 @@ const screens = [
     component: Sections,
     // options: {
     //   headerTitle: `${global.chapter_title}`,
-    //   headerTintColor: COLORS.BLUE,
+    //   headerTintColor: "#2F6FE5",
     // },
   },
   {
@@ -164,7 +164,7 @@ const screens = [
     component: UserLocation,
     options: {
       headerTitle: "Record Location",
-      headerTintColor: COLORS.BLUE,
+      headerTintColor: "#2F6FE5",
     },
   },
   {
@@ -187,8 +187,8 @@ const screens = [
     component: MenuDialog,
     options: {
       headerTitle: "Menu",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: true,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -196,8 +196,8 @@ const screens = [
     component: IconsDialog,
     options: {
       headerTitle: "Choose Icon",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -219,8 +219,8 @@ const screens = [
     component: OrderList,
     options: {
       headerTitle: `Order List`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -237,8 +237,8 @@ const screens = [
     component: SectionSelect,
     options: {
       headerTitle: `Select Section`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   ,
@@ -288,8 +288,8 @@ const screens = [
     component: GuideInfo,
     options: {
       headerTitle: `Info`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -297,8 +297,8 @@ const screens = [
     component: Login,
     options: {
       headerTitle: ``,
-      //     headerTintColor: COLORS.BLUE,
-      //     headerBackTitleVisible: false,
+      //     headerTintColor: "#2F6FE5",
+      //     headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -378,8 +378,8 @@ const screens = [
     component: PlaceDetails,
     options: {
       headerTitle: `Place Details`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -396,8 +396,8 @@ const screens = [
     component: About,
     options: {
       headerTitle: `About`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
 
@@ -406,8 +406,8 @@ const screens = [
     component: ColorDialog,
     options: {
       headerTitle: `Color`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
 
@@ -416,8 +416,8 @@ const screens = [
     component: Help,
     options: {
       headerTitle: `Help`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
 
@@ -426,8 +426,8 @@ const screens = [
     component: GeoChart,
     options: {
       headerTitle: `GeoChart`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
 
@@ -448,8 +448,8 @@ const screens = [
     component: GuideDetails,
     options: {
       headerTitle: `Guide Details`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
   {
@@ -457,8 +457,8 @@ const screens = [
     component: UserDetails,
     options: {
       headerTitle: `User Details`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     },
   },
 
@@ -494,7 +494,7 @@ export default function RootNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerTintColor: COLORS.BLUE,
+        headerTintColor: "#2F6FE5",
         animation: "slide_from_right",
       }}
     >

@@ -65,8 +65,8 @@ class ImageDialog extends React.Component {
     // else
     //   return {
     //     title: "",
-    //     headerTintColor: COLORS.BLUE,
-    //     headerBackTitleVisible: false,
+    //     headerTintColor: "#2F6FE5",
+    //     headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     //     headerRight: () => (
     //       <View flex={1} flexDirection="row" alignItems="center" justifyContent="space-between">
     //         {any_selected ? (

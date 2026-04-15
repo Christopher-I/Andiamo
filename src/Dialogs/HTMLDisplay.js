@@ -39,8 +39,8 @@ class HTMLDisplay extends Component {
     const _title = route?.params?.title || "Content";
     navigation.setOptions({
       title: _title,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
 
       // headerRight: () => (
       //   <TouchableOpacity

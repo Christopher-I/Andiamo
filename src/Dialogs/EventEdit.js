@@ -161,8 +161,8 @@ class EventEdit extends Component {
 
     navigation.setOptions({
       title: title,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
         <View>
           <TouchableOpacity

@@ -127,8 +127,8 @@ class MultiSelectDialog extends Component {
     console.log("mOde :",_mode)
     navigation.setOptions({
       title: `Select`, // ${_mode == "multi" ? "some" : "one"}`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: true,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       // headerRight:()=><Text>Welcome</Text>
       headerRight: () => (
         <View style={{  flexDirection: "row" }}>

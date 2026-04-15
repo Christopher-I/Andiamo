@@ -77,8 +77,8 @@ class MoveEvents extends Component {
     const { navigation, route } = this.props;
     navigation.setOptions({
       title: "Move Events",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
         <View>
           <TouchableOpacity

@@ -120,8 +120,8 @@ class MenuList extends Component {
     const _menuImage = route?.params?.menuImage;
     navigation.setOptions({
       title: _title, // ${_mode == "multi" ? "some" : "one"}`,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
         <View flex={1} flexDirection="row" alignItems="center">
           {_menuImage !== null ? (

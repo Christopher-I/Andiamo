@@ -116,8 +116,8 @@ class AiSearch extends Component {
     const _this = route?.params._this;
     navigation.setOptions({
       title: "AI Search",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     });
     try {
       _AICategories = JSON.parse(this.props.AppSettings.AICategories);

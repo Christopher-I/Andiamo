@@ -94,8 +94,8 @@ class ImagePickerMulti extends React.Component {
     const { navigation, route } = this.props;
     navigation.setOptions({
       title: "Device",
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
         <View
           flex={1}

@@ -14,8 +14,8 @@ import Guide from "../Models/Guide";
 class GuidesOnline extends Component {
   static navigationOptions = {
     title: "Select Guide",
-    headerTintColor: COLORS.BLUE,
-    headerBackTitleVisible: false,
+    headerTintColor: "#2F6FE5",
+    headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
   };
   constructor(props) {
     super(props);

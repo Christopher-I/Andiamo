@@ -149,8 +149,8 @@ class TripAI extends Component {
     let _AIBaseCategories = [];
     this.props.navigation.setOptions({
       title: this.state.header_title,
-      headerTintColor: COLORS.BLUE,
-      headerBackTitleVisible: false,
+      headerTintColor: "#2F6FE5",
+      headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
     });
     try {
       _AICategories = JSON.parse(this.props.AppSettings.AICategories);

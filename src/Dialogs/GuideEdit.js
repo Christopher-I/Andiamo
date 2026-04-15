@@ -125,14 +125,14 @@ class GuideEdit extends Component {
     if (mode === "VIEW") {
       option = {
         title: "Guide Info",
-        headerTintColor: COLORS.BLUE,
-        headerBackTitleVisible: false,
+        headerTintColor: "#2F6FE5",
+        headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
       };
     } else {
       option = {
         title: "Edit Guide Info",
-        headerTintColor: COLORS.BLUE,
-        headerBackTitleVisible: false,
+        headerTintColor: "#2F6FE5",
+        headerBackTitle: "", headerBackButtonDisplayMode: "minimal",
         headerRight: () => (
           <View>
             <TouchableOpacity
