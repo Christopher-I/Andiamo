@@ -1,77 +1,52 @@
-import React, { Component } from "react";
-import {
-  Platform,
-  StyleSheet,
-  FlatList,
-  View,
-  ScrollView,
-  Alert,
-  TouchableOpacity,
-  Linking,
-  Dimensions,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Container, Header, Content, ListItem, CheckBox, Text, Body } from "native-base";
-import DraggableFlatList from "react-native-draggable-flatlist";
-import Common, { AUTHORIZATION_LEVEL } from "../Common/Common";
-import { COLORS, SPACING, SIZE, FONT_WEIGHT } from "../theme";
-import { connect } from "react-redux";
-import { Ionicons, FontAwesome } from "@expo/vector-icons";
-import GlobalStyles from "../CommonMobile/GlobalStyles";
-//import { back } from "react-native/Libraries/Animated/src/Easing";
+/**
+ * A_Button — legacy adapter.
+ *
+ * This file used to carry its own styles; it now delegates to the
+ * <Button> primitive in src/components/primitives. The prop API is preserved
+ * so existing call sites (props: text, method, color, icon_before) keep
+ * working without edits.
+ *
+ * New code should import `Button` from '../components/primitives' directly.
+ */
+
+import React, { Component } from 'react';
+import { View } from 'react-native';
+import { connect } from 'react-redux';
+import { Button } from './primitives';
+import { SPACING, COLORS } from '../theme';
 
 class A_Button extends Component {
-  constructor(props) {
-    super(props);
-    //let nav = this.props.nav;
-    const cur_screen = this.props.cur_screen;
-    this.state = {
-      cur_screen: cur_screen,
-      //nav: nav,
-    };
-  }
-
   render() {
-    let color = this.props.color;
-    if (color == null) color = COLORS.BLUE;
-    let icon_before = this.props.icon_before;
+    const { color, text, icon_before, method, accessibilityLabel } = this.props;
+
+    // Map the legacy `color` prop onto a primitive variant.
+    // Known "custom color" calls fall back to a style override so no call site
+    // loses its brand color during the migration.
+    const variant = !color || color === COLORS.BLUE ? 'primary' : undefined;
+    const styleOverride = variant ? null : { backgroundColor: color };
+
     return (
-      //</View><View style={GlobalStyles.buttonStyle}>
-      <View style={[GlobalStyles.buttonStyle, { backgroundColor: color }]}>
-        <TouchableOpacity onPress={() => this.props.method()}>
-          <View flexDirection="row" justifyContent="flex-start">
-            {icon_before ? (
-              <View flex={1} marginLeft={30} justifyContent="space-around">
-                {icon_before}
-              </View>
-            ) : null}
-            <View flex={16}>
-              <Text style={styles.buttonText}>{this.props.text}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
+      <View style={{ marginTop: SPACING.md, marginBottom: SPACING.md, marginHorizontal: SPACING.sm }}>
+        <Button
+          variant={variant ?? 'primary'}
+          size="md"
+          label={text}
+          leadingIcon={icon_before ?? null}
+          onPress={method}
+          accessibilityLabel={accessibilityLabel ?? text}
+          fullWidth
+          style={styleOverride}
+        />
       </View>
     );
   }
 }
 
-const styles = StyleSheet.create({
-  buttonContainer: {
-    backgroundColor: COLORS.BLUE,
-    padding: SPACING.lg,
-    height: SIZE.button.height,
-    marginBottom: SPACING.xl,
-  },
-  buttonText: {
-    textAlign: "center",
-    color: COLORS.WHITE,
-    fontWeight: FONT_WEIGHT.bold,
-  },
-});
-function mapStateToProps(state) {
+function mapStateToProps() {
   return {};
 }
-function mapDispatchToProps(dispatch) {
+function mapDispatchToProps() {
   return {};
 }
+
 export default connect(mapStateToProps, mapDispatchToProps)(A_Button);
