@@ -14,7 +14,21 @@ import {
   StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "native-base";
+import {
+  Screen,
+  Text,
+  Card,
+  Skeleton,
+  EmptyState,
+} from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  FONT_SIZE,
+  FONT_WEIGHT,
+} from "../theme";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import {
@@ -2749,428 +2763,539 @@ class PlacesScreen extends Component {
     this.setState({ valText: text });
   };
 
-  render() {
-    //let PlacesToDisplay = this.props.PlacesToDisplay;
-    //if (this.props.PlacesSearchMode == true) PlacesToDisplay = this.props.SearchPlacesToDisplay;
-    //console.log("render PlacesScreen", this.props.Authorization);
-    //console.log("noFiltering", this.noFiltering());
+  _renderPlaceToolbar = () => {
+    const filterActive = !this.noFiltering();
+    const showBack = this.state.visibleSearch == false;
+    const showSearch = this.state.visibleSearch == true;
+    const showEdit = this.props.user_info?.edit_mode != "Off";
 
-    //this.setState({ activityIndicator: false });
-
-    // if (this.state.activityIndicator == true)
-    //   return (
-    //     <View flex={1} marginTop={200}>
-    //       <View style={styles.activity}>
-    //         <ActivityIndicator size="large" color="#0000ff" />
-    //       </View>
-    //     </View>
-    //   );
     return (
-      <SafeAreaView style={GlobalStyles.container} edges={['top']}>
-        <View style={styles.headerBar}>
-          {/* <View style={styles.headerBgLeft}> */}
-          {this.state.visibleSearch == false ? (
-            <View flex={1} marginLeft={10}>
-              <TouchableOpacity
-                onPress={() => {
-                  this.navigateBack();
-                }}
-              >
-                <View
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                  backgroundColor={"#f0f0f0"}
-                >
-                  <FontAwesome
-                    name="long-arrow-left"
-                    size={30}
-                    style={styles.iconImage}
-                  />
-                  <Text style={styles.iconText}>BACK</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-          {this.state.visibleSearch == true ? (
-            <View
-              style={{
-                flex: 3,
-                marginLeft: 5,
-                flexDirection: "row",
-                alignItems: "center",
-              }}
-              backgroundColor={"#f0f0f0"}
-            >
-              <View flex={2} style={GlobalStyles.roundedViewOutlineSkinnyGray}>
-                <TextInput
-                  placeholder="Text"
-                  value={this.state.searchTextValue}
-                  onChangeText={this.onChangeText}
-                  placeholdeTextColor="rgba(255,2555,255,0.7)"
-                  style={GlobalStyles.searchText}
-                ></TextInput>
-              </View>
-
-              {/* {this.state.searchTextValue != "" ? ( */}
-              <View flex={1} marginLeft={0}>
-                <TouchableOpacity onPress={() => this.cancelTextSearch()}>
-                  <View
-                    justifyContent={"center"}
-                    alignItems={"center"}
-                    backgroundColor={"#f0f0f0"}
-                  >
-                    <MaterialIcons
-                      name="cancel"
-                      size={30}
-                      style={styles.iconImage}
-                    />
-                    <Text style={styles.iconText}>CANCEL</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              {/* ) : null} */}
-            </View>
-          ) : null}
-
-          {/* {this.state.visibleSearch == false ? (
-            <View flex={1} marginLeft={5}>
-              <TouchableOpacity onPress={() => this.makeSearchVisible()}>
-                <View justifyContent={"center"} alignItems={"center"} backgroundColor={"#ffffff"}>
-                  <Ionicons name="search" size={30} style={styles.iconImage} />
-                  <Text style={styles.iconText}>FIND</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-          ) : null} */}
-          {/* <Text style={styles.headerText} style={styles.headerText} numberOfLines={1} ellipsizeMode="tail">
-              {""}
-            </Text> */}
-          {/* </View> */}
-          {/* <View marginLeft={20} style={styles.headerBgRight}> */}
-          {this.props.user_info.edit_mode != "Off" ? (
-            <View flex={1}>
-              <TouchableOpacity onPress={() => this.createEditMenu()}>
-                <View
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                  backgroundColor={"#f0f0f0"}
-                >
-                  {/* <Ionicons name="add-circle-outline" size={30} style={styles.iconImage} /> */}
-                  <FontAwesome name="edit" size={30} style={styles.iconImage} />
-                  <Text style={styles.iconText}>EDIT</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-          <View flex={1}>
-            <TouchableOpacity onPress={() => this.showFilterMenu()}>
-              <View
-                justifyContent={"center"}
-                alignItems={"center"}
-                backgroundColor={"#f0f0f0"}
-              >
-                <FontAwesome
-                  name="filter"
-                  size={30}
-                  color={this.noFiltering() ? COLORS.Gray : COLORS.YELLOW}
-                />
-                <Text style={styles.iconText}>FILTER</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          <View flex={1}>
-            <TouchableOpacity onPress={() => this.createSortMenu()}>
-              <View
-                justifyContent={"center"}
-                alignItems={"center"}
-                backgroundColor={"#f0f0f0"}
-              >
-                <FontAwesome
-                  name="sort-amount-asc"
-                  size={30}
-                  style={styles.iconImage}
-                />
-                <Text style={styles.iconText}>SORT</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          {/* </View> */}
-          <View>
-            <ModalMenu
-              isVisible={this.state.visibleModalMenu}
-              nav={this.state.nav}
-              toggleMenu={this.toggleModalMenu}
-              place={this._place}
-              menuList={this.state.ModalMenuList}
-              heading={this.state.ModalMenuHeading}
-              menu_image={this.state.ModalMenuImage}
-            ></ModalMenu>
-            <Prompt
-              title={`Enter ${this.state.linkType}`}
-              defaultValue={""}
-              inputPlaceholder=""
-              submitButtonText={"Submit"}
-              cancelButtonText={"Cancel"}
-              primaryColor={"red"}
-              placeholder={`${this.state.linkType}`}
-              isVisible={this.state.visiblePrompt}
-              onChangeText={(text) => {
-                this.valTextChanged(text);
-              }}
-              onCancel={() => {
-                this.setState({
-                  promptValue: "",
-                  visiblePrompt: false,
-                });
-              }}
-              onSubmit={() => this.setValue()}
+      <View style={placeStyles.toolbar}>
+        {showBack ? (
+          <TouchableOpacity
+            onPress={() => this.navigateBack()}
+            style={placeStyles.toolButton}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <FontAwesome
+              name="long-arrow-left"
+              size={18}
+              color={SEMANTIC_COLORS.onSurface}
             />
-            {/* <PlaceMenu
-              isVisible={this.state.visiblePlaceMenu}
-              nav={this.state.nav}
-              toggleMenu={this.togglePlaceMenu}
-              place={this._place}
-              menuList={null}
-            ></PlaceMenu> */}
-            <FilterMenu
-              isVisible={this.state.visibleFilterMenu}
-              nav={this.props.navigation}
-              toggleMenu={this.toggleFilterMenu}
-              place={this._place}
-              menuList={null}
-            ></FilterMenu>
-          </View>
-        </View>
-        {this.state.activityIndicator == true ? (
-          <ActivityIndicator size="large" color="#0000ff" />
+          </TouchableOpacity>
         ) : null}
 
-        {/* <View style={styles.SectionList}> */}
-        <View flex={100} paddingBottom={Platform.OS == "ios" ? 0 : 0}>
-          <SectionList
-            sections={this.props.PlacesToDisplay}
-            keyExtractor={(item, index) => item.place.ID + index}
-            //ItemSeparatorComponent={this.FlatListItemSeparator}
+        {showSearch ? (
+          <View style={placeStyles.searchField}>
+            <FontAwesome
+              name="search"
+              size={16}
+              color={SEMANTIC_COLORS.onSurfaceMuted}
+              style={placeStyles.searchIcon}
+            />
+            <TextInput
+              placeholder="Search places"
+              placeholderTextColor={SEMANTIC_COLORS.onSurfaceFaint}
+              value={this.state.searchTextValue}
+              onChangeText={this.onChangeText}
+              style={placeStyles.searchInput}
+              accessibilityLabel="Search places"
+              returnKeyType="search"
+            />
+            <TouchableOpacity
+              onPress={() => this.cancelTextSearch()}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <MaterialIcons
+                name="cancel"
+                size={18}
+                color={SEMANTIC_COLORS.onSurfaceMuted}
+              />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={{ flex: 1 }} />
+        )}
 
-            renderSectionHeader={({ section }) => {
-              return (
-                <TouchableOpacity onPress={() => this.sectionSelected(section)}>
-                  <View style={styles.titleContainer}>
-                    <Text style={styles.title}>{section.Title}</Text>
-                  </View>
-                </TouchableOpacity>
-              );
-            }}
-            renderItem={({ item }) => {
-              return (
-                <View flex={1} style={GlobalStyles.roundedView}>
-                  <TouchableOpacity
-                    onPress={() => this.placeSelected(item.place)}
-                  >
-                    <View
-                      flex={1}
-                      flexDirection="row"
-                      justifyContent="flex-start"
-                    >
-                      <View flex={1} maxWidth={80} minWidth={55}>
-                        {typeof this.getImageURLString(item.place.Photo) !=
-                        "string" ? (
-                          <Image
-                            style={styles.image}
-                            source={this.getImageURLString(item.place.Photo)}
-                          ></Image>
-                        ) : (
-                          <Image
-                            style={styles.image}
-                            source={{
-                              uri: this.getImageURLString(item.place.Photo),
-                            }}
-                          ></Image>
-                        )}
-                      </View>
-                      <View
-                        flex={4}
-                        flexDirection="column"
-                        justifyContent={"flex-start"}
-                        marginLeft={0}
-                      >
-                        <View
-                          flex={1}
-                          flexDirection="row"
-                          justifyContent={"flex-start"}
-                        >
-                          <Text
-                            style={
-                              this.isSearchResult(item.place.Source)
-                                ? styles.item_search
-                                : styles.item
-                            }
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >{`${item.place.Name}`}</Text>
-                        </View>
-                        <View
-                          flex={1}
-                          flexDirection="row"
-                          justifyContent={"flex-start"}
-                        >
-                          <Text
-                            style={styles.infoLabel}
-                            numberOfLines={1}
-                            ellipsizeMode="clip"
-                          >
-                            Categories:
-                          </Text>
-                          <Text
-                            style={styles.info}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {this.props.Guide.categoryNamesFromIDs(
-                              item.place.Category
-                            )}
-                          </Text>
-                        </View>
-                        <View
-                          flex={1}
-                          flexDirection="row"
-                          justifyContent={"flex-start"}
-                        >
-                          <Text style={styles.infoLabel} numberOfLines={1}>
-                            Groups:
-                          </Text>
-                          <Text
-                            style={styles.info}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {this.props.Guide.groupNamesFromIDs(
-                              item.place.Group
-                            )}
-                          </Text>
-                        </View>
-                        <View
-                          flex={1}
-                          flexDirection="row"
-                          justifyContent={"flex-start"}
-                        >
-                          <View
-                            flex={1}
-                            flexDirection="row"
-                            justifyContent={"flex-start"}
-                            minWidth={140}
-                          >
-                            <Text style={styles.infoLabel} numberOfLines={1}>
-                              Rating:
-                            </Text>
-                            <Text
-                              style={styles.info}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              {item.place.Rating === ""
-                                ? "N/A "
-                                : item.place.Rating.toString()}
-                            </Text>
-                          </View>
-                          <View
-                            flex={4}
-                            flexDirection="row"
-                            justifyContent={"flex-start"}
-                          >
-                            {item.place.MustSee == true ? (
-                              <FontAwesome name="star" size={16} />
-                            ) : null}
-                            {item.place.Favorite == true ? (
-                              <Ionicons name="heart" size={16} />
-                            ) : null}
-                            {item.place.Visited == true ? (
-                              <FontAwesome name="check" size={16} />
-                            ) : null}
-                            {item.place.scheduledDates.length > 0 ? (
-                              <Ionicons name="calendar-sharp" size={16} />
-                            ) : null}
+        {showEdit ? (
+          <TouchableOpacity
+            onPress={() => this.createEditMenu()}
+            style={placeStyles.toolButton}
+            accessibilityRole="button"
+            accessibilityLabel="Edit menu"
+          >
+            <FontAwesome
+              name="edit"
+              size={16}
+              color={SEMANTIC_COLORS.onSurface}
+            />
+          </TouchableOpacity>
+        ) : null}
 
-                            {/* {item.place.Favorite == true ? <Ionicons name="locate" size={20} /> : null} */}
-                          </View>
-                        </View>
-                        <View
-                          flex={1}
-                          flexDirection="row"
-                          justifyContent={"flex-start"}
-                          alignItems={"center"}
-                        >
-                          <View
-                            flex={1}
-                            flexDirection="row"
-                            justifyContent={"flex-start"}
-                            minWidth={140}
-                          >
-                            <Text style={styles.infoLabel} numberOfLines={1}>
-                              Distance:
-                            </Text>
-                            <Text
-                              style={styles.info}
-                              numberOfLines={1}
-                            >{`${this.formatDistance(
-                              item.place.Distance
-                            )}`}</Text>
-                          </View>
-                          <View
-                            flex={1}
-                            flexDirection="row"
-                            justifyContent={"flex-start"}
-                            alignItems={"center"}
-                          >
-                            {item.place.PType === "Icon" ? (
-                              <FontAwesome name="map-marker" size={16} />
-                            ) : null}
-                            {item.place.PType === "PolyLine" ? (
-                              <FontAwesome name="long-arrow-up" size={16} />
-                            ) : null}
-                            {item.place.PType === "Polygon" ? (
-                              <Ionicons name="square-outline" size={16} />
-                            ) : null}
-                            <View marginLeft={5} marginRight={5}>
-                              <TouchableOpacity
-                                onPress={() => this.createPlaceMenu(item.place)}
-                              >
-                                <Ionicons
-                                  name="menu"
-                                  size={25}
-                                  color="rgba(53,152,219,1)"
-                                />
-                                {/* <FontAwesome name="ellipsis-h" size={25} color="rgba(53,152,219,1)" /> */}
-                              </TouchableOpacity>
-                            </View>
-
-                            {/* {item.place.Favorite == true ? <Ionicons name="mdlocate" size={20} /> : null} */}
-                          </View>
-                        </View>
-                        {/* {typeof item.place.scheduledDates != "undefined" ? (
-                          <View flex={1} flexDirection="row" justifyContent={"flex-start"}>
-                            <View flexDirection="column" justifyContent={"flex-start"}>
-                              {item.place.scheduledDates.map((date, index) => (
-                                <Text key={index} style={styles.info}>{`${date}`}</Text>
-                              ))}
-                            </View>
-                          </View>
-                        ) : null} */}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              );
-            }}
+        <TouchableOpacity
+          onPress={() => this.showFilterMenu()}
+          style={[
+            placeStyles.toolButton,
+            filterActive && placeStyles.toolButtonActive,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={filterActive ? "Filters active" : "Open filters"}
+        >
+          <FontAwesome
+            name="filter"
+            size={16}
+            color={
+              filterActive ? SEMANTIC_COLORS.onAccent : SEMANTIC_COLORS.onSurface
+            }
           />
-        </View>
-        {/* {this.state.SheetIndex === -1 ? ( */}
-        {/* ) : null} */}
-        {/* <BottomNavigation cur_screen="Places" navigation={this.props.navigation}></BottomNavigation> */}
-      </SafeAreaView>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => this.createSortMenu()}
+          style={placeStyles.toolButton}
+          accessibilityRole="button"
+          accessibilityLabel="Sort"
+        >
+          <FontAwesome
+            name="sort-amount-asc"
+            size={16}
+            color={SEMANTIC_COLORS.onSurface}
+          />
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  _renderSectionHeader = ({ section }) => (
+    <TouchableOpacity
+      onPress={() => this.sectionSelected(section)}
+      style={placeStyles.sectionHeader}
+      accessibilityRole="header"
+      accessibilityLabel={`Section ${section.Title}`}
+    >
+      <Text
+        style={placeStyles.sectionHeaderText}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+      >
+        {section.Title}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  _renderPlaceItem = ({ item }) => {
+    const imageSource = this.getImageURLString(item.place.Photo);
+    const imageIsString = typeof imageSource === "string";
+    const isSearchResult = this.isSearchResult(item.place.Source);
+    const categories = this.props.Guide?.categoryNamesFromIDs
+      ? this.props.Guide.categoryNamesFromIDs(item.place.Category)
+      : "";
+    const groups = this.props.Guide?.groupNamesFromIDs
+      ? this.props.Guide.groupNamesFromIDs(item.place.Group)
+      : "";
+    const hasScheduled =
+      item.place.scheduledDates && item.place.scheduledDates.length > 0;
+
+    return (
+      <Card variant="elevated" style={placeStyles.card}>
+        <TouchableOpacity
+          onPress={() => this.placeSelected(item.place)}
+          accessibilityRole="button"
+          accessibilityLabel={item.place.Name}
+        >
+          <View style={placeStyles.cardRow}>
+            <View style={placeStyles.imageWell}>
+              {imageIsString ? (
+                <Image
+                  style={placeStyles.placeImage}
+                  source={{ uri: imageSource }}
+                />
+              ) : (
+                <Image style={placeStyles.placeImage} source={imageSource} />
+              )}
+            </View>
+
+            <View style={placeStyles.cardBody}>
+              <View style={placeStyles.titleRow}>
+                <Text
+                  style={[
+                    placeStyles.placeName,
+                    isSearchResult && { color: SEMANTIC_COLORS.success },
+                  ]}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {item.place.Name}
+                </Text>
+                <View style={placeStyles.badgeRow}>
+                  {item.place.MustSee ? (
+                    <FontAwesome
+                      name="star"
+                      size={12}
+                      color={SEMANTIC_COLORS.accent}
+                      style={placeStyles.badge}
+                    />
+                  ) : null}
+                  {item.place.Favorite ? (
+                    <Ionicons
+                      name="heart"
+                      size={12}
+                      color={SEMANTIC_COLORS.danger}
+                      style={placeStyles.badge}
+                    />
+                  ) : null}
+                  {item.place.Visited ? (
+                    <FontAwesome
+                      name="check"
+                      size={12}
+                      color={SEMANTIC_COLORS.success}
+                      style={placeStyles.badge}
+                    />
+                  ) : null}
+                  {hasScheduled ? (
+                    <Ionicons
+                      name="calendar-sharp"
+                      size={12}
+                      color={SEMANTIC_COLORS.accent}
+                      style={placeStyles.badge}
+                    />
+                  ) : null}
+                </View>
+              </View>
+
+              {categories ? (
+                <View style={placeStyles.metaRow}>
+                  <Text variant="caption" style={placeStyles.metaLabel}>
+                    Categories
+                  </Text>
+                  <Text
+                    variant="bodySmall"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={placeStyles.metaValue}
+                  >
+                    {categories}
+                  </Text>
+                </View>
+              ) : null}
+
+              {groups ? (
+                <View style={placeStyles.metaRow}>
+                  <Text variant="caption" style={placeStyles.metaLabel}>
+                    Groups
+                  </Text>
+                  <Text
+                    variant="bodySmall"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    style={placeStyles.metaValue}
+                  >
+                    {groups}
+                  </Text>
+                </View>
+              ) : null}
+
+              <View style={placeStyles.metaRow}>
+                <Text variant="caption" style={placeStyles.metaLabel}>
+                  Rating
+                </Text>
+                <Text variant="bodySmall" style={placeStyles.metaValue}>
+                  {item.place.Rating === "" ? "N/A" : item.place.Rating.toString()}
+                </Text>
+              </View>
+
+              <View style={placeStyles.metaRow}>
+                <Text variant="caption" style={placeStyles.metaLabel}>
+                  Distance
+                </Text>
+                <Text variant="bodySmall" style={placeStyles.metaValue}>
+                  {this.formatDistance(item.place.Distance)}
+                </Text>
+              </View>
+
+              <View style={placeStyles.footerRow}>
+                {item.place.PType === "Icon" ? (
+                  <FontAwesome
+                    name="map-marker"
+                    size={14}
+                    color={SEMANTIC_COLORS.onSurfaceMuted}
+                  />
+                ) : null}
+                {item.place.PType === "PolyLine" ? (
+                  <FontAwesome
+                    name="long-arrow-up"
+                    size={14}
+                    color={SEMANTIC_COLORS.onSurfaceMuted}
+                  />
+                ) : null}
+                {item.place.PType === "Polygon" ? (
+                  <Ionicons
+                    name="square-outline"
+                    size={14}
+                    color={SEMANTIC_COLORS.onSurfaceMuted}
+                  />
+                ) : null}
+                <View style={{ flex: 1 }} />
+                <TouchableOpacity
+                  onPress={() => this.createPlaceMenu(item.place)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Menu for ${item.place.Name}`}
+                  style={placeStyles.menuButton}
+                >
+                  <Ionicons
+                    name="ellipsis-horizontal"
+                    size={18}
+                    color={SEMANTIC_COLORS.accent}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Card>
+    );
+  };
+
+  _renderPlaceLoading = () => (
+    <View style={placeStyles.loadingBlock}>
+      {[0, 1, 2].map((i) => (
+        <Card key={i} variant="elevated" style={placeStyles.card}>
+          <View style={placeStyles.cardRow}>
+            <Skeleton width={80} height={80} radius={RADIUS.md} />
+            <View style={placeStyles.loadingBody}>
+              <Skeleton width="70%" height={16} />
+              <View style={{ height: SPACING.sm }} />
+              <Skeleton width="90%" height={12} />
+              <View style={{ height: SPACING.xs }} />
+              <Skeleton width="50%" height={12} />
+              <View style={{ height: SPACING.xs }} />
+              <Skeleton width="40%" height={12} />
+            </View>
+          </View>
+        </Card>
+      ))}
+    </View>
+  );
+
+  _renderPlaceEmpty = () => (
+    <EmptyState
+      title="No places to show"
+      description="Adjust your filters, search text, or add a place to this guide."
+      actionLabel="Open filters"
+      onAction={() => this.showFilterMenu()}
+    />
+  );
+
+  render() {
+    const sections = this.props.PlacesToDisplay || [];
+    const hasSections = sections.length > 0;
+    const isLoading = this.state.activityIndicator == true;
+    const isEmpty = !isLoading && !hasSections;
+
+    return (
+      <Screen padded={false} keyboardAvoiding={false}>
+        {this._renderPlaceToolbar()}
+
+        <ModalMenu
+          isVisible={this.state.visibleModalMenu}
+          nav={this.state.nav}
+          toggleMenu={this.toggleModalMenu}
+          place={this._place}
+          menuList={this.state.ModalMenuList}
+          heading={this.state.ModalMenuHeading}
+          menu_image={this.state.ModalMenuImage}
+        />
+        <Prompt
+          title={`Enter ${this.state.linkType}`}
+          defaultValue={""}
+          inputPlaceholder=""
+          submitButtonText="Submit"
+          cancelButtonText="Cancel"
+          primaryColor={SEMANTIC_COLORS.accent}
+          placeholder={`${this.state.linkType}`}
+          isVisible={this.state.visiblePrompt}
+          onChangeText={(text) => this.valTextChanged(text)}
+          onCancel={() =>
+            this.setState({ promptValue: "", visiblePrompt: false })
+          }
+          onSubmit={() => this.setValue()}
+        />
+        <FilterMenu
+          isVisible={this.state.visibleFilterMenu}
+          nav={this.props.navigation}
+          toggleMenu={this.toggleFilterMenu}
+          place={this._place}
+          menuList={null}
+        />
+
+        {isLoading ? (
+          this._renderPlaceLoading()
+        ) : isEmpty ? (
+          this._renderPlaceEmpty()
+        ) : (
+          <SectionList
+            sections={sections}
+            keyExtractor={(item, index) => item.place.ID + index}
+            renderSectionHeader={this._renderSectionHeader}
+            renderItem={this._renderPlaceItem}
+            contentContainerStyle={placeStyles.listContent}
+            stickySectionHeadersEnabled={false}
+          />
+        )}
+      </Screen>
     );
   }
 }
+
+const placeStyles = StyleSheet.create({
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    gap: SPACING.sm,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+  },
+  toolButton: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toolButtonActive: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  searchField: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+    padding: 0,
+  },
+  listContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xxxl,
+  },
+  sectionHeader: {
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    marginTop: SPACING.md,
+  },
+  sectionHeaderText: {
+    fontSize: FONT_SIZE.xs,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurfaceMuted,
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+  },
+  card: {
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  cardRow: {
+    flexDirection: "row",
+    gap: SPACING.md,
+  },
+  imageWell: {
+    width: 80,
+    height: 80,
+    borderRadius: RADIUS.md,
+    overflow: "hidden",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+  },
+  placeImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+  cardBody: {
+    flex: 1,
+    justifyContent: "flex-start",
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: SPACING.xs,
+    gap: SPACING.sm,
+  },
+  placeName: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurface,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.xs,
+  },
+  badge: {
+    marginLeft: 2,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: SPACING.xxs,
+    gap: SPACING.md,
+  },
+  metaLabel: {
+    fontWeight: FONT_WEIGHT.medium,
+  },
+  metaValue: {
+    flex: 1,
+    textAlign: "right",
+  },
+  footerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: SPACING.sm,
+    paddingTop: SPACING.sm,
+    borderTopWidth: BORDER_WIDTH.thin,
+    borderTopColor: SEMANTIC_COLORS.border,
+    gap: SPACING.sm,
+  },
+  menuButton: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingBlock: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+  },
+  loadingBody: {
+    flex: 1,
+    justifyContent: "center",
+  },
+});
+
 
 const styles = StyleSheet.create({
   // bottomView: {

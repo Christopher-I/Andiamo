@@ -19,8 +19,7 @@ import {
   getMapToDisplay,
 } from "../Store/Actions/Actions";
 import HTMLReader from "../components/HTMLReader";
-import { SafeAreaView } from "react-native-safe-area-context";
-import GlobalStyles from "../CommonMobile/GlobalStyles";
+import { Screen } from "../components/primitives";
 const SCREEN_HEIGHT = Dimensions.get("screen").height; // device height
 const STATUS_BAR_HEIGHT = StatusBar.currentHeight || 24;
 const WINDOW_HEIGHT = Dimensions.get("window").height;
@@ -46,12 +45,11 @@ class Tickets extends Component {
   render() {
     const html = this.ticketsHTML();
     return (
-      <SafeAreaView style={GlobalStyles.container} edges={["top"]}>
-        {/* <View style={{ height: "100%", width: "100%" }}> */}
-        <View flex={100} paddingBottom={Platform.OS == "ios" ? 0 : 0}>
-          <HTMLReader html={html} nav={this.props.navigation}></HTMLReader>
+      <Screen padded={false} keyboardAvoiding={false}>
+        <View style={{ flex: 1 }}>
+          <HTMLReader html={html} nav={this.props.navigation} />
         </View>
-      </SafeAreaView>
+      </Screen>
     );
   }
 }

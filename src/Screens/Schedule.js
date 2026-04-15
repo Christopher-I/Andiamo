@@ -10,7 +10,20 @@ import {
   StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "native-base";
+import {
+  Screen,
+  Text,
+  Skeleton,
+  EmptyState,
+} from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  FONT_SIZE,
+  FONT_WEIGHT,
+} from "../theme";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import {
@@ -1330,231 +1343,238 @@ class Schedule extends Component {
     //   this.props.onSetScheduleName("Main");
     //   this.setState({ ScheduleName: "Main" });
     // }
+    const scheduleItems = this.props.ScheduleItems || [];
+    const isLoading = this.props.activityIndicator == true;
+    const isEmpty = !isLoading && scheduleItems.length === 0;
+    const hasMultipleSchedules = this.props.ScheduleNames && this.props.ScheduleNames.length > 1;
+    const showSearch = this.state.visibleSearch == true;
+
     return (
       <DraxProvider>
-        <SafeAreaView style={GlobalStyles.container} edges={["top"]}>
-          <View style={GlobalStyles.headerBarGray}>
-            {/* <View flex={1} style={styles.headerBgLeft}> */}
-            {this.state.visibleSearch == false ? (
-              <View flex={1}>
-                <TouchableOpacity
-                  onPress={() => {
-                    this.navigateBack();
-                  }}
-                >
-                  <View justifyContent={"center"} alignItems={"center"}>
-                    <FontAwesome
-                      name="long-arrow-left"
-                      size={30}
-                      style={styles.iconImage}
-                    />
-                    <Text style={styles.iconText}>BACK</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            {this.state.visibleSearch == true ? (
-              <View
-                style={{
-                  flex: 3,
-                  marginLeft: 5,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-                backgroundColor={"#f0f0f0"}
-              >
-                <View
-                  flex={3}
-                  style={GlobalStyles.roundedViewOutlineSkinnyGray}
-                >
-                  <TextInput
-                    placeholder="Text"
-                    value={this.state.searchTextValue}
-                    onChangeText={this.onChangeText}
-                    placeholdeTextColor="rgba(255,2555,255,0.7)"
-                    style={GlobalStyles.searchText}
-                  ></TextInput>
-                </View>
-
-                {/* {this.state.searchTextValue != "" ? ( */}
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <TouchableOpacity onPress={() => this.cancelTextSearch()}>
-                    <View justifyContent={"center"} alignItems={"center"}>
-                      <MaterialIcons
-                        name="cancel"
-                        size={30}
-                        style={styles.iconImage}
-                      />
-                      <Text style={styles.iconText}>CANCEL</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-                {/* ) : null} */}
-              </View>
-            ) : null}
-            {/* </View> */}
-            {/* <View flex={1} style={styles.headerBgRight}> */}
-
-            {this.state.visibleSearch == false ? (
-              <View flex={1} marginLeft={5}>
-                <TouchableOpacity onPress={() => this.makeSearchVisible()}>
-                  <View justifyContent={"center"} alignItems={"center"}>
-                    <FontAwesome
-                      name="filter"
-                      size={30}
-                      style={styles.iconImage}
-                    />
-                    <Text style={styles.iconText}>FILTER</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            <View flex={1} paddingLeft={5}>
+        <Screen padded={false} keyboardAvoiding={false}>
+          <View style={schedStyles.toolbar}>
+            {!showSearch ? (
               <TouchableOpacity
-                onPress={() => {
-                  this.addEvent();
-                }}
+                onPress={() => this.navigateBack()}
+                style={schedStyles.toolButton}
+                accessibilityRole="button"
+                accessibilityLabel="Back"
               >
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <Ionicons
-                    name="add-circle-outline"
-                    size={30}
-                    style={styles.iconImage}
-                  />
-                  <Text style={styles.iconText}>ADD</Text>
-                </View>
+                <FontAwesome
+                  name="long-arrow-left"
+                  size={18}
+                  color={SEMANTIC_COLORS.onSurface}
+                />
               </TouchableOpacity>
-            </View>
-            <View flex={1} paddingLeft={5}>
-              <TouchableOpacity onPress={() => this.createScheduleMenu()}>
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <Ionicons name="menu" size={30} style={styles.iconImage} />
-                  <Text style={styles.iconText}>MENU</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-            <ModalMenu
-              isVisible={this.state.visibleModalMenu}
-              nav={this.state.nav}
-              toggleMenu={this.toggleModalMenu}
-              place={this._place}
-              menuList={this.state.ModalMenuList}
-              heading={this.state.ModalMenuHeading}
-              menu_image={this.state.ModalMenuImage}
-            ></ModalMenu>
-          </View>
+            ) : null}
 
-          <View flexDirection="row" alignItems="center">
-            <TouchableOpacity onPress={() => this._scheduleNameClicked()}>
-              <View marginRight={20}>
-                <Text style={styles.title}>{this.props.ScheduleName}</Text>
-              </View>
-            </TouchableOpacity>
-            {/* <TouchableOpacity onPress={() => this.createScheduleMenu()}>
-            <FontAwesome name="ellipsis-h" size={30} color="rgba(53,152,219,1)" />
-          </TouchableOpacity> */}
-            {this.props.ScheduleNames.length > 1 ? (
-              <View marginRight={20}>
-                <TouchableOpacity onPress={() => this.chooseSchedule("select")}>
-                  <Ionicons
-                    name="calendar-sharp"
-                    size={30}
-                    color="rgba(53,152,219,1)"
+            {showSearch ? (
+              <View style={schedStyles.searchField}>
+                <FontAwesome
+                  name="search"
+                  size={16}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                  style={schedStyles.searchIcon}
+                />
+                <TextInput
+                  placeholder="Search schedule"
+                  placeholderTextColor={SEMANTIC_COLORS.onSurfaceFaint}
+                  value={this.state.searchTextValue}
+                  onChangeText={this.onChangeText}
+                  style={schedStyles.searchInput}
+                  accessibilityLabel="Search schedule"
+                  returnKeyType="search"
+                />
+                <TouchableOpacity
+                  onPress={() => this.cancelTextSearch()}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                >
+                  <MaterialIcons
+                    name="cancel"
+                    size={18}
+                    color={SEMANTIC_COLORS.onSurfaceMuted}
                   />
                 </TouchableOpacity>
               </View>
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
+
+            {!showSearch ? (
+              <TouchableOpacity
+                onPress={() => this.makeSearchVisible()}
+                style={schedStyles.toolButton}
+                accessibilityRole="button"
+                accessibilityLabel="Search"
+              >
+                <FontAwesome
+                  name="search"
+                  size={16}
+                  color={SEMANTIC_COLORS.onSurface}
+                />
+              </TouchableOpacity>
             ) : null}
-            {this.props.ScheduleNames.length > 1 ? (
-              <TouchableOpacity onPress={() => this._scheduleNameClicked()}>
-                <Ionicons name="menu" size={30} color="rgba(53,152,219,1)" />
+
+            <TouchableOpacity
+              onPress={() => this.addEvent()}
+              style={[schedStyles.toolButton, schedStyles.toolButtonPrimary]}
+              accessibilityRole="button"
+              accessibilityLabel="Add event"
+            >
+              <Ionicons name="add" size={20} color={SEMANTIC_COLORS.onAccent} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => this.createScheduleMenu()}
+              style={schedStyles.toolButton}
+              accessibilityRole="button"
+              accessibilityLabel="Schedule menu"
+            >
+              <Ionicons
+                name="ellipsis-horizontal"
+                size={18}
+                color={SEMANTIC_COLORS.onSurface}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <ModalMenu
+            isVisible={this.state.visibleModalMenu}
+            nav={this.state.nav}
+            toggleMenu={this.toggleModalMenu}
+            place={this._place}
+            menuList={this.state.ModalMenuList}
+            heading={this.state.ModalMenuHeading}
+            menu_image={this.state.ModalMenuImage}
+          />
+          <Prompt
+            title={
+              this.edit_copy_schedule === "add"
+                ? "Add schedule"
+                : "Rename schedule"
+            }
+            submitButtonText="Save"
+            cancelButtonText="Cancel"
+            primaryColor={SEMANTIC_COLORS.accent}
+            defaultValue={this.state.newScheduleName}
+            inputPlaceholder=""
+            placeholder="Schedule name"
+            isVisible={this.state.visiblePrompt}
+            onChangeText={(text) => this.textChanged(text)}
+            onCancel={() =>
+              this.setState({ promptValue: "", visiblePrompt: false })
+            }
+            onSubmit={() => this.editScheduleName()}
+          />
+
+          <View style={schedStyles.scheduleNameRow}>
+            <TouchableOpacity
+              onPress={() => this._scheduleNameClicked()}
+              accessibilityRole="button"
+              accessibilityLabel={`Schedule ${this.props.ScheduleName}`}
+              style={schedStyles.schedulePill}
+            >
+              <Ionicons
+                name="calendar-outline"
+                size={14}
+                color={SEMANTIC_COLORS.accent}
+                style={{ marginRight: SPACING.xs }}
+              />
+              <Text
+                style={schedStyles.scheduleName}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {this.props.ScheduleName}
+              </Text>
+            </TouchableOpacity>
+            {hasMultipleSchedules ? (
+              <TouchableOpacity
+                onPress={() => this.chooseSchedule("select")}
+                style={schedStyles.scheduleSwitch}
+                accessibilityRole="button"
+                accessibilityLabel="Switch schedule"
+              >
+                <Ionicons
+                  name="swap-horizontal"
+                  size={16}
+                  color={SEMANTIC_COLORS.onSurface}
+                />
               </TouchableOpacity>
             ) : null}
           </View>
-          <View>
-            <Prompt
-              title={
-                this.edit_copy_schedule === "add"
-                  ? "Add Schedule"
-                  : "Rename Schedule"
-              }
-              submitButtonText={"Submit"}
-              cancelButtonText={"Cancel"}
-              primaryColor={"red"}
-              defaultValue={this.state.newScheduleName}
-              inputPlaceholder=""
-              placeholder="Schedule name"
-              isVisible={this.state.visiblePrompt}
-              onChangeText={(text) => {
-                this.textChanged(text);
-              }}
-              onCancel={() => {
-                this.setState({
-                  promptValue: "",
-                  visiblePrompt: false,
-                });
-              }}
-              onSubmit={() => this.editScheduleName()}
-            />
-          </View>
 
-          {/* <View style={styles.SectionList}>  */}
-          <View flex={100} paddingBottom={Platform.OS == "ios" ? 0 : 0}>
-            {this.props.activityIndicator == true ? (
-              <ActivityIndicator size="large" color="#0000ff" />
-            ) : (
-              <View></View>
-            )}
-            <DraxScrollView>
-              {this.props.ScheduleItems.map((section, i) => (
-                <View key={`V${i}`}>
+          {isLoading ? (
+            <View style={schedStyles.loadingBlock}>
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={schedStyles.loadingDay}>
+                  <Skeleton width="40%" height={16} />
+                  <View style={{ height: SPACING.md }} />
+                  <Skeleton width="100%" height={48} radius={RADIUS.md} />
+                  <View style={{ height: SPACING.sm }} />
+                  <Skeleton width="100%" height={48} radius={RADIUS.md} />
+                </View>
+              ))}
+            </View>
+          ) : isEmpty ? (
+            <EmptyState
+              title="No events yet"
+              description="Add an event from the toolbar or import one from a place to start planning your day."
+              actionLabel="Add event"
+              onAction={() => this.addEvent()}
+            />
+          ) : (
+            <DraxScrollView contentContainerStyle={schedStyles.scrollContent}>
+              {scheduleItems.map((section, i) => (
+                <View key={`V${i}`} style={schedStyles.daySection}>
                   <DraxView
                     key={`D${i}`}
                     longPressDelay={250}
                     payload={section}
-                    onDragStart={() => {
-                      this.handleDragStartDay(section, i);
-                    }}
+                    onDragStart={() => this.handleDragStartDay(section, i)}
                     onReceiveDragDrop={({ dragged: { payload } }) => {
                       this.handleDropDay(payload, section, i);
                     }}
-                    onDragDrop={() => {
-                      return DraxSnapbackTargetPreset.None;
-                    }}
+                    onDragDrop={() => DraxSnapbackTargetPreset.None}
                   >
-                    <View
-                      flex={1}
-                      flexDirection="row"
-                      alignItems="center"
-                      key={`V${i}`}
-                    >
-                      <View flex={6} flexDirection="row" key={"Title"}>
-                        <TouchableOpacity
-                          onPress={() => this.sectionSelected(section)}
+                    <View style={schedStyles.dayHeader}>
+                      <TouchableOpacity
+                        onPress={() => this.sectionSelected(section)}
+                        style={{ flex: 1 }}
+                        accessibilityRole="header"
+                        accessibilityLabel={section.Title}
+                      >
+                        <Text
+                          style={schedStyles.dayTitle}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
                         >
-                          <View style={styles.titleContainer} marginRight={20}>
-                            <Text style={styles.title}>{section.Title}</Text>
-                          </View>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => this._createDayMenu(section)}
-                        >
-                          <Ionicons
-                            name="menu"
-                            size={30}
-                            color="rgba(53,152,219,1)"
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View flex={1} justifyContent="flex-end" key={"Drag"}>
-                        <MaterialIcons
-                          name="drag-indicator"
-                          size={30}
-                          color="rgba(53,152,219,1)"
+                          {section.Title}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => this._createDayMenu(section)}
+                        style={schedStyles.dayMenuButton}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Menu for ${section.Title}`}
+                        hitSlop={10}
+                      >
+                        <Ionicons
+                          name="ellipsis-horizontal"
+                          size={16}
+                          color={SEMANTIC_COLORS.onSurfaceMuted}
                         />
-                      </View>
+                      </TouchableOpacity>
+                      <MaterialIcons
+                        name="drag-indicator"
+                        size={20}
+                        color={SEMANTIC_COLORS.onSurfaceFaint}
+                      />
                     </View>
                   </DraxView>
-                  <View>
+                  <View style={schedStyles.dayItems}>
                     {section.data.map((item, j) =>
                       this.renderItem(item, `D2${i}${j}`)
                     )}
@@ -1562,12 +1582,124 @@ class Schedule extends Component {
                 </View>
               ))}
             </DraxScrollView>
-          </View>
-        </SafeAreaView>
+          )}
+        </Screen>
       </DraxProvider>
     );
   }
 }
+
+const schedStyles = StyleSheet.create({
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    gap: SPACING.sm,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+  },
+  toolButton: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toolButtonPrimary: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  searchField: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+    padding: 0,
+  },
+  scheduleNameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.md,
+    gap: SPACING.md,
+  },
+  schedulePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.lg,
+    backgroundColor: SEMANTIC_COLORS.accentSubtle,
+  },
+  scheduleName: {
+    fontSize: FONT_SIZE.md,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.accent,
+  },
+  scheduleSwitch: {
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scrollContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.xxxl,
+  },
+  daySection: {
+    marginBottom: SPACING.xl,
+  },
+  dayHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: SPACING.sm,
+    gap: SPACING.sm,
+  },
+  dayTitle: {
+    fontSize: FONT_SIZE.lg,
+    fontWeight: FONT_WEIGHT.bold,
+    color: SEMANTIC_COLORS.onBackground,
+    letterSpacing: -0.3,
+  },
+  dayMenuButton: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dayItems: {
+    marginTop: SPACING.sm,
+  },
+  loadingBlock: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.xl,
+  },
+  loadingDay: {
+    marginBottom: SPACING.xl,
+  },
+});
 
 const styles = StyleSheet.create({
   bottomView: {
