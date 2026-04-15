@@ -17,13 +17,20 @@ header("Access-Control-Allow-Origin: {$_SERVER['HTTP_ORIGIN']}");
 	$query=$_GET['query'];
 	$pagetoken=$_GET['pagetoken'];
 //}
+$api_key = getenv('GOOGLE_PLACES_API_KEY');
+if (!$api_key) {
+    http_response_code(500);
+    echo json_encode(["error" => "GOOGLE_PLACES_API_KEY not configured"]);
+    exit;
+}
+
 $url1 = "https://maps.googleapis.com/maps/api/place/textsearch/json";
 $url = $url1;
 $url = $url . "?location=" . $location;
 $url = $url . "&radius=" . $radius;
-$url = $url . "&key=AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc";
+$url = $url . "&key=" . $api_key;
 $url = $url . "&query=" . urlencode($query);
-if($pagetoken != "") $url = $url1 . "?pagetoken=" . $pagetoken . "&key=AIzaSyAKxtGIewjOkmnY0FE9jD7hYbsHRVArJJc";;
+if($pagetoken != "") $url = $url1 . "?pagetoken=" . $pagetoken . "&key=" . $api_key;
 
 //echo $url;
 $ch = curl_init();
