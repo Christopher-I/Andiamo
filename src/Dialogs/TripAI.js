@@ -33,6 +33,8 @@ import GoogleSearch from "../Models/GoogleSearch";
 import { countries } from "../Data/Countries";
 import { languages } from "../Data/Languages";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "../components/primitives";
+import { SEMANTIC_COLORS, SPACING } from "../theme";
 // import DateTimePicker from "@react-native-community/datetimepicker";
 //import DateTimePickerModal from "react-native-modal-datetime-picker";
 
@@ -1900,8 +1902,12 @@ class TripAI extends Component {
     let question = `Detailed schedule for a ${this.formQuestion()}`;
     //console.log("this.state.wizardStep", this.state.wizardStep);
     return (
-      <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
-        <View style={GlobalStyles.container} marginLeft={10} marginRight={10}>
+      <Screen
+        edges={["bottom"]}
+        padded={false}
+        backgroundColor={SEMANTIC_COLORS.bg}
+      >
+        <View style={{ flex: 1, paddingHorizontal: SPACING.lg, backgroundColor: SEMANTIC_COLORS.bg }}>
           {this.state.wizardStep === 1 || this.state.wizardStep === 2 ? (
             <ScrollView>
               <View>
@@ -2290,7 +2296,7 @@ class TripAI extends Component {
             />
           ) : null}
         </View>
-      </SafeAreaView>
+      </Screen>
     );
   }
 }

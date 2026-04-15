@@ -8,7 +8,20 @@ import {
   TouchableOpacity,
   TextInput,
 } from "react-native";
-import { ListItem, Text } from "native-base";
+import {
+  Screen,
+  Text,
+  EmptyState,
+} from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  FONT_SIZE,
+  FONT_WEIGHT,
+  SIZE,
+} from "../theme";
 import { connect } from "react-redux";
 import {
   Ionicons,
@@ -379,171 +392,244 @@ class MultiSelectDialog extends Component {
     );
   };
 
-  render() {
-    let selected = [];
-    this.state.selectionList.forEach((item) => {
-      if (item.checked == true) selected.push(item);
-    });
-    //console.log("selectionList", this.state.selectionList[0]);
-    const checked = selected.length; //this.state.FilteredSelectionList.filter((x) => x.checked == true).length;
-    return (
-      <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
-        <View style={GlobalStyles.container}>
-          <View style={GlobalStyles.headerBar}>
-            <View
-              style={{
-                flex: 2,
-                marginLeft: 5,
-                flexDirection: "row",
-                alignItems: "center",
-              }}
-            >
-              <TextInput
-                placeholder="Search"
-                value={this.state.searchText}
-                onChangeText={this.onChangeText}
-                placeholdeTextColor="rgba(255,2555,255,0.7)"
-                style={[
-                  styles.input,
-                  {
-                    borderWidth: 1,
-                    borderRadius: 12,
-                    borderColor: COLORS.BLUE,
-                    width: this.state.searchText != "" ? "80%" : "90%",
-                    height: 40,
-                    alignSelf:"center"
-                  },
-                ]}
-              ></TextInput>
+  _renderItem = ({ item }) => {
+    const isMulti = this.state.mode == "multi";
+    const poiImage = Place.getItemPOIImage(item.value);
+    const hasImage = poiImage != null;
+    const imageIsString = typeof poiImage === "string";
+    const checkedIcon = isMulti ? "checkbox-marked" : "check-circle";
+    const uncheckedIcon = isMulti
+      ? "checkbox-blank-outline"
+      : "checkbox-blank-circle-outline";
 
-              {this.state.searchText != "" ? (
-                <TouchableOpacity onPress={() => this.cancelTextSearch()}>
-                  <MaterialIcons name="cancel" size={30} color={COLORS.BLUE} />
-                </TouchableOpacity>
-              ) : null}
-              {/* <Search
-              ref="search_box"
-              onSearch={this.onSearch}
-              placeholder={"Find item"}
+    return (
+      <TouchableOpacity
+        onPress={() => this.selectedItem(item)}
+        accessibilityRole={isMulti ? "checkbox" : "radio"}
+        accessibilityState={{ checked: !!item.checked }}
+        accessibilityLabel={item.label}
+        style={[
+          msStyles.row,
+          item.checked && msStyles.rowActive,
+        ]}
+      >
+        {hasImage ? (
+          <View style={msStyles.iconWell}>
+            {imageIsString ? (
+              <Image style={msStyles.icon} source={{ uri: poiImage }} />
+            ) : (
+              <Image style={msStyles.icon} source={poiImage} />
+            )}
+          </View>
+        ) : null}
+        <Text
+          variant="body"
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={msStyles.label}
+        >
+          {item.label}
+        </Text>
+        <MaterialCommunityIcons
+          name={item.checked ? checkedIcon : uncheckedIcon}
+          size={24}
+          color={
+            item.checked
+              ? SEMANTIC_COLORS.accent
+              : SEMANTIC_COLORS.onSurfaceFaint
+          }
+        />
+      </TouchableOpacity>
+    );
+  };
+
+  _renderEmpty = () => (
+    <EmptyState
+      title="No items to show"
+      description="Your search returned no results. Try a different term or clear the search."
+    />
+  );
+
+  render() {
+    const selected = this.state.selectionList.filter((i) => i.checked === true);
+    const checked = selected.length;
+    const isMulti = this.state.mode == "multi";
+    const hasSearch = this.state.searchText != "";
+    const list = this.state.FilteredSelectionList || [];
+    const isEmpty = list.length === 0;
+
+    return (
+      <Screen padded={false} keyboardAvoiding={false} edges={["bottom"]}>
+        <View style={msStyles.toolbar}>
+          <View style={msStyles.searchField}>
+            <MaterialIcons
+              name="search"
+              size={18}
+              color={SEMANTIC_COLORS.onSurfaceMuted}
+              style={msStyles.searchIcon}
+            />
+            <TextInput
+              placeholder="Search"
+              placeholderTextColor={SEMANTIC_COLORS.onSurfaceFaint}
+              value={this.state.searchText}
               onChangeText={this.onChangeText}
-              afterCancel={this.afterCancel}
-              defaultValue={""}
-              shadowVisible={false}
-            /> */}
-            </View>
-            {this.state.mode == "multi" ? (
-              <View style={{ flex: 1, marginLeft: 20, flexDirection: "row" }}>
-                <View>
-                  <TouchableOpacity onPress={() => this.onFilterChecked()}>
-                    <View>
-                      <MaterialIcons
-                        name="playlist-add-check"
-                        size={40}
-                        color={
-                          this.state.FilterChecked ? "#fdcb6e" : COLORS.BLUE
-                        }
-                      />
-                    </View>
-                  </TouchableOpacity>
-                </View>
-                <View style={{ marginRight: 10 }}>
-                  <Text
-                    style={GlobalStyles.text_label_blue}
-                  >{`${checked}`}</Text>
-                </View>
-              </View>
+              style={msStyles.searchInput}
+              accessibilityLabel="Search"
+              returnKeyType="search"
+            />
+            {hasSearch ? (
+              <TouchableOpacity
+                onPress={() => this.cancelTextSearch()}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
+                <MaterialIcons
+                  name="cancel"
+                  size={18}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                />
+              </TouchableOpacity>
             ) : null}
           </View>
-          <View flex={1}>
-            <FlatList
-              data={this.state.FilteredSelectionList}
-              keyExtractor={(item, index) => item.id}
-              // ItemSeparatorComponent={this.FlatListItemSeparator}
-              keyboardShouldPersistTaps="always"
-              extraData={this.props.editMode}
-              renderItem={({ item, index, drag, isActive }) => (
-                <View style={GlobalStyles.roundedView}>
-                  <View flex={1}>
-                    <TouchableOpacity onPress={() => this.selectedItem(item)}>
-                      <View
-                        flex={1}
-                        flexDirection="row"
-                        justifyContent="flex-start"
-                        alignItems="center"
-                      >
-                        {/* <View flexDirection="row" justifyContent="flex-start"> */}
-                        {Place.getItemPOIImage(item.value) != null ? (
-                          <View flex={1}>
-                            <View>
-                              {/* <Image style={styles.image} source={Place.getItemPOIImage(item.value)}></Image> */}
 
-                              {typeof Place.getItemPOIImage(item.value) !=
-                              "string" ? (
-                                <Image
-                                  source={Place.getItemPOIImage(item.value)}
-                                ></Image>
-                              ) : (
-                                <Image
-                                  style={GlobalStyles.icon}
-                                  source={{
-                                    uri: Place.getItemPOIImage(item.value),
-                                  }}
-                                ></Image>
-                              )}
-                            </View>
-                          </View>
-                        ) : null}
-                        <View
-                          flex={8}
-                          marginLeft={10}
-                          justifyContent="flex-start"
-                        >
-                          <View flexDirection="row">
-                            <Text
-                              style={GlobalStyles.item_text}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              {item.label}
-                            </Text>
-                          </View>
-                        </View>
-                        <View flex={1} justifyContent="flex-end">
-                          {item.checked ? (
-                            <MaterialCommunityIcons
-                              name={
-                                this.state.mode == "multi"
-                                  ? "checkbox-marked"
-                                  : "check-circle"
-                              }
-                              size={30}
-                              color={COLORS.BLUE}
-                            />
-                          ) : (
-                            <MaterialCommunityIcons
-                              name={
-                                this.state.mode == "multi"
-                                  ? "checkbox-blank-outline"
-                                  : "checkbox-blank-circle-outline"
-                              }
-                              size={30}
-                              color={COLORS.BLUE}
-                            />
-                          )}
-                        </View>
-                        {/* </View> */}
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              )}
-            />
-          </View>
+          {isMulti ? (
+            <TouchableOpacity
+              onPress={() => this.onFilterChecked()}
+              style={[
+                msStyles.filterChip,
+                this.state.FilterChecked && msStyles.filterChipActive,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`Filter ${checked} checked`}
+            >
+              <MaterialIcons
+                name="playlist-add-check"
+                size={16}
+                color={
+                  this.state.FilterChecked
+                    ? SEMANTIC_COLORS.onAccent
+                    : SEMANTIC_COLORS.onSurface
+                }
+              />
+              <Text
+                style={[
+                  msStyles.filterChipText,
+                  this.state.FilterChecked && {
+                    color: SEMANTIC_COLORS.onAccent,
+                  },
+                ]}
+              >
+                {checked}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
-      </SafeAreaView>
+
+        {isEmpty ? (
+          this._renderEmpty()
+        ) : (
+          <FlatList
+            data={list}
+            keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="always"
+            extraData={this.props.editMode}
+            renderItem={this._renderItem}
+            contentContainerStyle={msStyles.listContent}
+            ItemSeparatorComponent={() => <View style={msStyles.separator} />}
+          />
+        )}
+      </Screen>
     );
   }
 }
+
+const msStyles = StyleSheet.create({
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    gap: SPACING.sm,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+  },
+  searchField: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+    padding: 0,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.xs,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+    borderRadius: RADIUS.lg,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+  },
+  filterChipActive: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  filterChipText: {
+    fontSize: FONT_SIZE.sm,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurface,
+  },
+  listContent: {
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xxl,
+  },
+  separator: {
+    height: BORDER_WIDTH.thin,
+    backgroundColor: SEMANTIC_COLORS.border,
+    marginHorizontal: SPACING.xl,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.lg,
+    gap: SPACING.md,
+  },
+  rowActive: {
+    backgroundColor: SEMANTIC_COLORS.accentSubtle,
+  },
+  iconWell: {
+    width: SIZE.icon.md + SPACING.sm,
+    height: SIZE.icon.md + SPACING.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+  },
+  icon: {
+    width: SIZE.icon.md,
+    height: SIZE.icon.md,
+    resizeMode: "contain",
+  },
+  label: {
+    flex: 1,
+  },
+});
 
 const styles = StyleSheet.create({
   container: {

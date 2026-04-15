@@ -2,7 +2,7 @@ import { Component } from "react";
 import {
   Platform,
   View,
-  Text,
+  Text as RNText,
   StyleSheet,
   KeyboardAvoidingView,
   TextInput,
@@ -10,6 +10,15 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import { Screen, Text, Card, Input } from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  FONT_SIZE,
+  FONT_WEIGHT,
+} from "../theme";
 import { connect } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { GuideAttributes } from "../Models/Guide";
@@ -906,80 +915,62 @@ class GuideEdit extends Component {
         </SafeAreaView>
       );
     return (
-      <SafeAreaView style={GlobalStyles.container}>
-        <KeyboardAvoidingView
-          keyboardVerticalOffset={80}
-          behavior={Platform.OS === "ios" ? "padding" : null}
-          style={GlobalStyles.container}
+      <Screen padded={false}>
+        <ScrollView
+          contentContainerStyle={editStyles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <ScrollView>
-            <View marginLeft={5} marginRight={5}>
-              <InputField
-                title="Name"
-                placeholder="Name"
-                value={this.state.Name}
-                handleChange={this.handleChangeName}
-              ></InputField>
-              {/* <Text style={GlobalStyles.text_label_blue}>Name</Text>
-              <TextInput
-                placeholder="Name"
-                value={this.state.Name}
-                //autoFocus={true}
-                onChangeText={this.handleChangeName}
-                placeholdeTextColor="rgba(255,2555,255,0.7)"
-                style={GlobalStyles.input}
-              ></TextInput> */}
-              <View style={GlobalStyles.roundedView}>
-                <View marginTop={5} justifyContent="center" alignItems="center">
-                  <ImageRounded image_src={this.state.image}></ImageRounded>
-                </View>
-                <A_Button
-                  method={this.changeImage}
-                  text="Change image"
-                ></A_Button>
+          <InputField
+            title="Name"
+            placeholder="Name"
+            value={this.state.Name}
+            handleChange={this.handleChangeName}
+          />
+          <Card variant="default" padding="lg" style={editStyles.card}>
+            <Text variant="label" style={editStyles.cardLabel}>
+              Cover image
+            </Text>
+            <View style={editStyles.imageWrap}>
+              <ImageRounded image_src={this.state.image} />
+            </View>
+            <A_Button method={this.changeImage} text="Change image" />
+          </Card>
+
+          <Card variant="default" padding="lg" style={editStyles.card}>
+            <Text variant="label" style={editStyles.cardLabel}>
+              Guide base location
+            </Text>
+            <View style={editStyles.coordRow}>
+              <Text variant="caption">Latitude</Text>
+              <Text variant="bodySmall" style={editStyles.coordValue}>
+                {this.state.textValueLat || "—"}
+              </Text>
+            </View>
+            <View style={editStyles.coordRow}>
+              <Text variant="caption">Longitude</Text>
+              <Text variant="bodySmall" style={editStyles.coordValue}>
+                {this.state.textValueLongi || "—"}
+              </Text>
+            </View>
+            <View style={editStyles.buttonRow}>
+              <View style={{ flex: 1 }}>
+                <A_Button method={this.showMapDialog} text="From map" />
               </View>
-              <View
-                flex={1}
-                flexDirection={"column"}
-                style={[GlobalStyles.roundedView, { padding: 10 }]}
-              >
-                <Text style={GlobalStyles.text_label_blue}>
-                  Guide Base Location
-                </Text>
-                <Text
-                  style={GlobalStyles.text_info_black}
-                >{`Latitude: ${this.state.textValueLat}`}</Text>
-                <Text
-                  style={GlobalStyles.text_info_black}
-                >{`Longitude: ${this.state.textValueLongi}`}</Text>
-                <View flex={1} flexDirection={"row"}>
-                  <View flex={1} marginRight={10}>
-                    <A_Button
-                      method={this.showMapDialog}
-                      text="From map"
-                    ></A_Button>
-                  </View>
-                  <View flex={1}>
-                    <A_Button
-                      method={this.selectPlace}
-                      text="From place"
-                    ></A_Button>
-                  </View>
-                </View>
+              <View style={{ flex: 1 }}>
+                <A_Button method={this.selectPlace} text="From place" />
               </View>
-              <Text style={GlobalStyles.text_label_blue}>Description</Text>
-              <View flex={1} style={GlobalStyles.roundedViewOutlineTall}>
-                <TextInput
-                  multiline={true}
-                  numberOfLines={5}
-                  placeholder="Description"
-                  value={this.state.Description}
-                  onChangeText={this.handleChangeDescription}
-                  placeholdeTextColor="rgba(255,2555,255,0.7)"
-                  // style={styles.info}
-                  style={GlobalStyles.text_info_black}
-                ></TextInput>
-              </View>
+            </View>
+          </Card>
+
+          <Input
+            label="Description"
+            placeholder="Tell travelers what this guide is about"
+            value={this.state.Description}
+            onChangeText={this.handleChangeDescription}
+            multiline
+            numberOfLines={6}
+          />
 
               {/* <Text style={styles.item}>{`Featured: ${this.state.Featured}`}</Text> */}
               <A_ButtonList
@@ -1066,27 +1057,61 @@ class GuideEdit extends Component {
                 method={() => this.findUsers("Copy")}
                 method_param="Copy"
               ></A_ButtonList>
-              <A_ButtonList
-                title="Users with Modify access"
-                icon={
-                  <Ionicons
-                    name="arrow-forward"
-                    size={30}
-                    style={GlobalStyles.iconStyle}
-                  />
-                }
-                // icon_name="arrow-forward"
-                item_list={this.state.Group_Modify_Names}
-                method={() => this.findUsers("Modify")}
-                method_param="Modify"
-              ></A_ButtonList>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+          <A_ButtonList
+            title="Users with Modify access"
+            icon={
+              <Ionicons
+                name="arrow-forward"
+                size={30}
+                style={GlobalStyles.iconStyle}
+              />
+            }
+            item_list={this.state.Group_Modify_Names}
+            method={() => this.findUsers("Modify")}
+            method_param="Modify"
+          />
+        </ScrollView>
+      </Screen>
     );
   }
 }
+
+const editStyles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xxxl,
+  },
+  card: {
+    marginBottom: SPACING.lg,
+  },
+  cardLabel: {
+    marginBottom: SPACING.md,
+    color: SEMANTIC_COLORS.onSurfaceMuted,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
+  imageWrap: {
+    alignItems: "center",
+    marginBottom: SPACING.md,
+  },
+  coordRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: SPACING.xs,
+    gap: SPACING.md,
+  },
+  coordValue: {
+    flex: 1,
+    textAlign: "right",
+  },
+  buttonRow: {
+    flexDirection: "row",
+    gap: SPACING.sm,
+    marginTop: SPACING.sm,
+  },
+});
 
 const styles = StyleSheet.create({
   container: {

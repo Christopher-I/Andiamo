@@ -6,6 +6,60 @@ Pair with `CLAUDE.md` (ground-truth context) and `DESIGN_TOKENS_PLAN.md` (the ea
 
 ---
 
+## 2026-04-16 — Round-three sweep: HTMLReader CSS, Groups, global back-button, MultiSelect, GuideEdit, TripAI
+
+On-device verification showed the homepage still looked dated (because it's HTML not React Native), several stack screens still had outdated menu-style lists, every screen still showed "BottomTabs" as a back-button label, and the edit/wizard dialogs were untouched. This round fixes all of that.
+
+### HTMLReader — one-file modernization of every HTML surface
+**Files:** `src/components/HTMLReader.js`
+
+**Change:** This is the biggest-leverage change in the branch. HTMLReader is the WebView-based component that renders every HTML surface in the app: the Florence home hero, place detail "More information" / "Show Place Info" screens, the Tickets sponsor content, Help, About, section content, and anything else backed by `<HTMLReader>`. The old style block baked in a 55px body margin, `arial, georgia, times new roman` font, `#1913AB` link color, and `purple:hover` from a different era.
+
+Replaced the entire style block with a modern stylesheet that mirrors `SEMANTIC_COLORS` from `src/theme/tokens.js`. Every HTML surface now inherits:
+- System font stack (`-apple-system`, `BlinkMacSystemFont`, `SF Pro Text`)
+- Zinc-950 body text on Zinc-50 background
+- Tight-tracked headings; H3 is reinterpreted as an uppercase micro-label to match the native screens' section header pattern
+- Electric Blue (`#2F6FE5`) accent links without the old underline noise
+- Large radius on images with `object-fit: cover`
+- Blockquotes styled as accent-subtle info blocks
+- Rounded iframes/embeds with a border
+- Responsive tables and table images that stretch to viewport width
+- Preserved `<!--background-color:-->` and `<!--background-image:-->` custom overrides so guide-authored backgrounds still win
+- `ContentFontZoom` still flows through via the `:root` `font-size`
+
+### Groups screen
+**Files:** `src/Screens/Groups.js` (285 → ~300 lines)
+
+**Change:** Twin of Categories. Screenshot showed the same outdated pattern: rounded white boxes, 30px icons, no empty state. Full port: `<Screen>` wrapper, primitive `Text`, `Skeleton` loading, `EmptyState` with CTA, `Pressable` rows with semantic colors, divider-separated anti-card list, icon wells on `surfaceSunken`, 44×44 action hit targets, accessibility labels everywhere. Business logic — `Guide.addGroup`/`deleteGroup`/`modifyGroup`, `IconsDialog` callback — fully preserved.
+
+### Global back-button and tint sweep
+**Files:** 35 files across `src/Screens/`, `src/Dialogs/`, `src/Navigation/Navigation.tsx`
+
+**Change:** `headerBackTitleVisible: false` was deprecated in React Navigation v7 and was the root cause of the "BottomTabs" back-label bug across every stack screen. Swept every occurrence (33 had `false`, 2 had `true`) to the v7-supported `headerBackTitle: ""` + `headerBackButtonDisplayMode: "minimal"` pair. At the same time, replaced every `headerTintColor: COLORS.BLUE` with the Electric Blue accent as a literal (`"#2F6FE5"`) so the back chevron matches the new palette. Inlined as a literal rather than importing `SEMANTIC_COLORS` into 35 files, since that would have been a much larger touch.
+
+### MultiSelect / MultiSelectDialog
+**Files:** `src/Dialogs/MultiSelect.js`
+
+**Change:** The "Select" screen with Photo Mosaic / User Content radio rows. Old render used `GlobalStyles.roundedView` cards per row, a raw bordered `TextInput`, and 30-40px Material checkboxes. Replaced with a pill-shaped inline-icon search field, a filter-count chip that fills with accent when `FilterChecked` is active, and divider-separated `Pressable` rows with 24px check icons and an `accentSubtle` background when an item is selected. `EmptyState` for filtered-to-zero. Kept `selectedItem`, `onFilterChecked`, `onChangeText`, `cancelTextSearch`, and the underlying selection list transformation.
+
+### GuideEdit outer shell
+**Files:** `src/Dialogs/GuideEdit.js` (1191 lines)
+
+**Change:** The "Edit Guide Info" form. Surgical rewrite of just the outer edit-mode render (VIEW mode unchanged). Swapped `SafeAreaView + KeyboardAvoidingView + GlobalStyles.container` for the `<Screen>` primitive which owns both. Replaced `GlobalStyles.roundedView` section boxes with `<Card>` primitives with uppercase micro-caps section labels ("COVER IMAGE", "GUIDE BASE LOCATION"). Replaced the raw multi-line Description `<TextInput>` with the `<Input>` primitive (label above, focus ring, correct keyboard avoidance). Aliased `native-base` style `Text` as `RNText` and imported the primitive `Text` so existing `<Text style={GlobalStyles.text_label_blue}>` usages cascade through the primitive. Kept every `<A_Button>`, `<A_ButtonList>`, `<ImageRounded>`, `<InputField>` call (they already route through the primitive adapters), every handler (`handleChangeName`, `handleChangeDescription`, `changeImage`, `showMapDialog`, `selectPlace`, `selectLanguage`, `selectCountries`, `selectCities`, `selectAccess`, `findUsers`), and the entire VIEW-mode branch.
+
+### TripAI wizard chrome
+**Files:** `src/Dialogs/TripAI.js` (2326 lines, flagged as high-risk in CLAUDE.md)
+
+**Change:** Most conservative touch possible. Swapped `SafeAreaView edges={["bottom"]} + View style={GlobalStyles.container}` for the `<Screen>` primitive with explicit `SEMANTIC_COLORS.bg` so the wizard inherits the same background color as every other modern screen. Did not touch the wizard step logic, any button, any checkbox, any date picker, any OpenAI call, or any state machine. The full 400+ line wizard render tree (steps 1, 2, 3, prompts, schedule picker, country selector, etc.) is byte-for-byte unchanged below the Screen wrapper. This just makes the background match the rest of the app; a full chrome pass would need its own dedicated plan.
+
+### What's NOT in this round
+- `ImageDialog.js` (3292 lines) and `ImagePickerMulti.js` — the source of the "Folder: (0)" screen. Flagged as don't-touch-without-a-plan in `CLAUDE.md`. Needs a dedicated pass.
+- `KMLInput.js`, `HTMLEditor.js`, `HTMLLinksDialog.js`, `AiSearch.js`, `EventEdit.js` — the other mega-dialogs.
+- `PlaceEdit.js` — structurally similar to `GuideEdit.js`; can get the same surgical treatment next round.
+- `A_ButtonList.js` — still using its own rendering; its rows show up as "Language", "Countries", "Cities", "All Users can...", etc. inside `GuideEdit` and others.
+
+---
+
 ## 2026-04-16 — Round-two polish: ModalMenu, Schedule rows, Place details HTML, Tickets HTML
 
 On-device verification of the first visible-screen pass surfaced four things the earlier sweep didn't touch. All of them fixed in one batch.
