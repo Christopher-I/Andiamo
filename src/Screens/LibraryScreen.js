@@ -27,8 +27,10 @@ import {
   deleteGuide,
   downloadGuideFb,
   getPlacesToDisplay,
+  setActivityIndicator,
 } from "../Store/Actions/Actions";
 import Common from "../Common/Common";
+import DataBase from "../dataBase/liquidGuides";
 import {
   Screen,
   Text,
@@ -57,44 +59,70 @@ class LibraryScreen extends Component {
   };
 
   selectGuide = (guide_id) => {
-    if (!this.props.GuidesList) return;
-    const raw = this.props.GuidesList.get_guide_json(guide_id);
-    if (!raw) return;
+    // Fast path: if the tapped library row is already the currently-loaded
+    // guide, no re-fetch is needed — just bounce to Home. This is the
+    // common case since most users only have one active guide in state.
+    const currentId = this.props.guide_id;
+    if (currentId != null && String(currentId) === String(guide_id)) {
+      this.props.navigation.navigate("MainScreen");
+      return;
+    }
 
-    // get_guide_json returns either a JSON string or an already-parsed object
-    // depending on how the guide was hydrated. Defensively handle both —
-    // decodeGuideFb wants the parsed object and the action creator wants the
-    // JSON string for persistence.
-    let guide_obj;
-    let guide_json;
+    // Otherwise the full guide JSON lives in the backend, not Redux —
+    // GuidesList only stores a metadata record (id + attributes), not the
+    // full places/schedule/chapters tree. Re-fetch via the canonical
+    // DataBase.readGuideData callback flow and dispatch downloadGuideFb
+    // with the full object once we have it.
+    if (!DataBase || !DataBase.readGuideData) {
+      Alert.alert(
+        "Could not open guide",
+        "Guide storage is not available on this device."
+      );
+      return;
+    }
+
+    this.props.onsetActivityIndicator(true);
     try {
-      if (typeof raw === "string") {
-        guide_json = raw;
-        guide_obj = JSON.parse(raw);
-      } else {
-        guide_obj = raw;
-        guide_json = JSON.stringify(raw);
-      }
+      DataBase.readGuideData(guide_id, (res) => {
+        this.props.onsetActivityIndicator(false);
+        if (!res || res.pass !== true) {
+          Alert.alert("Could not open guide", "Guide could not be loaded.");
+          return;
+        }
+        try {
+          const raw = res.res && res.res.data;
+          const guide_obj =
+            typeof raw === "string" ? JSON.parse(raw) : raw;
+          const guide_json =
+            typeof raw === "string" ? raw : JSON.stringify(raw);
+          const GuideObj = new Guide(guide_id);
+          const decoded = GuideObj.decodeGuideFb(guide_obj, null);
+          if (decoded !== true) {
+            Alert.alert(
+              "Could not open guide",
+              "The guide data could not be decoded."
+            );
+            return;
+          }
+          GuideObj.schedule.getPlaces_InSchedule();
+          this.props.onDownloadGuideFb(
+            guide_id,
+            guide_json,
+            GuideObj,
+            GuideObj.attributes
+          );
+          this.props.navigation.navigate("MainScreen");
+        } catch (e) {
+          Alert.alert(
+            "Could not open guide",
+            "An error occurred while decoding the guide."
+          );
+        }
+      });
     } catch (e) {
-      Alert.alert("Could not open guide", "The stored guide data is invalid.");
-      return;
+      this.props.onsetActivityIndicator(false);
+      Alert.alert("Could not open guide", "Unable to contact guide storage.");
     }
-
-    const GuideObj = new Guide(guide_id);
-    const decoded = GuideObj.decodeGuideFb(guide_obj, null);
-    if (decoded !== true) {
-      Alert.alert("Could not open guide", "The guide could not be decoded.");
-      return;
-    }
-    GuideObj.schedule.getPlaces_InSchedule();
-    this.props.onDownloadGuideFb(
-      guide_id,
-      guide_json,
-      GuideObj,
-      GuideObj.attributes
-    );
-    // Switch to the Home tab after loading
-    this.props.navigation.navigate("MainScreen");
   };
 
   deleteGuide = (guide_id) => {
@@ -374,6 +402,7 @@ function mapDispatchToProps(dispatch) {
         downloadGuideFb(guide_id, guide_json, guide_obj, guide_attributes)
       ),
     onGetPlacesToDisplay: (guide_id) => dispatch(getPlacesToDisplay(guide_id)),
+    onsetActivityIndicator: (value) => dispatch(setActivityIndicator(value)),
   };
 }
 
