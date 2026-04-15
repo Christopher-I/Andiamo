@@ -1395,6 +1395,99 @@ class HTMLReader extends Component {
           background: var(--accent-subtle);
           color: var(--on-bg);
         }
+
+        /* -----------------------------------------------------------------
+           Guide content patterns
+           -----------------------------------------------------------------
+           Andiamo guide documents are authored HTML — guide creators drop
+           in colored "button" links for filters (Visited, Favorites) and
+           for tours (One Day Tour, Two Day Tour, etc.). Historically these
+           render as chunky 2014-era pills with inline background colors.
+           We re-theme them in place without touching the authored content.
+           Selectors target any <a> with an inline background-color style. */
+
+        a[style*="background"] {
+          display: inline-flex !important;
+          align-items: center !important;
+          padding: 8px 16px !important;
+          margin: 6px 6px 6px 0 !important;
+          border-radius: 999px !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.1px !important;
+          text-decoration: none !important;
+          line-height: 1.2 !important;
+          min-height: 32px !important;
+          box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06) !important;
+          /* Background color from inline style survives — we want the
+             authored color semantics (green = visited, yellow = favorites)
+             to still carry meaning. Just normalize everything else. */
+        }
+
+        /* Group of colored pills — tighten the spacing so they read as
+           a pill row rather than stacked blocks. */
+        p a[style*="background"],
+        div a[style*="background"] {
+          margin: 4px 6px 4px 0 !important;
+        }
+
+        /* Bulleted lists of links (Walks, Restaurants) — drop the browser
+           bullet, style each item as a pressable row with a chevron. */
+        ul {
+          list-style: none !important;
+          padding: 0 !important;
+          margin: 8px 0 20px 0 !important;
+        }
+        ul li {
+          padding: 0 !important;
+          margin: 0 !important;
+          border-bottom: 1px solid var(--border);
+        }
+        ul li:last-child {
+          border-bottom: 0;
+        }
+        ul li a {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          padding: 14px 4px !important;
+          color: var(--on-surface) !important;
+          font-weight: 500 !important;
+          text-decoration: none !important;
+          font-size: 15px !important;
+        }
+        ul li a::after {
+          content: "›";
+          color: var(--on-surface-faint);
+          font-size: 20px;
+          font-weight: 400;
+          margin-left: 12px;
+          line-height: 1;
+        }
+
+        /* Section labels above pill rows ("Places", "Full Day Tours",
+           "Walks, Biking, etc", "Restaurants") come through as bold text
+           or h4 — give them a consistent uppercase micro-caps treatment so
+           they feel like section dividers instead of random headings. */
+        h4, b, strong {
+          display: block;
+          font-size: 12px !important;
+          font-weight: 600 !important;
+          letter-spacing: 0.8px !important;
+          text-transform: uppercase !important;
+          color: var(--on-surface-muted) !important;
+          margin: 28px 0 10px 0 !important;
+        }
+        /* Inline bolds inside paragraphs should stay inline though */
+        p b, p strong, li b, li strong, a b, a strong {
+          display: inline !important;
+          font-size: inherit !important;
+          letter-spacing: normal !important;
+          text-transform: none !important;
+          color: inherit !important;
+          margin: 0 !important;
+          font-weight: 700 !important;
+        }
       </style>
     `;
 
