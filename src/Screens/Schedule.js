@@ -16,6 +16,7 @@ import {
   Skeleton,
   EmptyState,
 } from "../components/primitives";
+import TripSegmentedControl from "../Navigation/TripSegmentedControl";
 import {
   SEMANTIC_COLORS,
   SPACING,
@@ -1339,6 +1340,7 @@ class Schedule extends Component {
     return (
       <DraxProvider>
         <Screen padded={false} keyboardAvoiding={false}>
+          <TripSegmentedControl current="schedule" navigation={this.props.navigation} />
           <View style={schedStyles.toolbar}>
             {!showSearch ? (
               <TouchableOpacity

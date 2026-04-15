@@ -21,6 +21,7 @@ import {
   Skeleton,
   EmptyState,
 } from "../components/primitives";
+import TripSegmentedControl from "../Navigation/TripSegmentedControl";
 import {
   SEMANTIC_COLORS,
   SPACING,
@@ -3098,6 +3099,7 @@ class PlacesScreen extends Component {
 
     return (
       <Screen padded={false} keyboardAvoiding={false}>
+        <TripSegmentedControl current="places" navigation={this.props.navigation} />
         {this._renderPlaceToolbar()}
 
         <ModalMenu

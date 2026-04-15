@@ -18,7 +18,7 @@ import {
   BORDER_WIDTH,
 } from "../theme";
 import { connect } from "react-redux";
-import { FontAwesome } from "@expo/vector-icons";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import {
   getPlacesToDisplay,
   getScheduleToDisplay,
@@ -3339,6 +3339,58 @@ class MainScreen extends Component {
     this.setState({ visibleModalMenu: false });
   };
 
+  /**
+   * Option B overflow menu for Home.
+   * Consolidates the old top-bar strip (User / Guide / Edit / Style / Info)
+   * into a single ellipsis menu that opens sub-menus through the existing
+   * create* builders. Every action from the old strip is still reachable.
+   */
+  _openHomeOverflow = () => {
+    const editAvailable = this.props.user_info?.edit_mode != "Off";
+    const menuList = [
+      {
+        label: "Guide menu",
+        method: this.createGuideMenu,
+        icon: null,
+        visible: true,
+      },
+      ...(editAvailable
+        ? [
+            {
+              label: "Edit guide",
+              method: this.createEditMenu,
+              icon: null,
+              visible: true,
+            },
+          ]
+        : []),
+      {
+        label: "Guide style",
+        method: this.showStarMenu,
+        icon: null,
+        visible: true,
+      },
+      {
+        label: "Info",
+        method: this.createInfoMenu,
+        icon: null,
+        visible: true,
+      },
+      {
+        label: "Account",
+        method: this.createUserMenu,
+        icon: null,
+        visible: true,
+      },
+    ];
+    this.setState({
+      visibleModalMenu: true,
+      ModalMenuList: menuList,
+      ModalMenuHeading: "Guide actions",
+      ModalMenuImage: null,
+    });
+  };
+
   render() {
     // if (this.state.ready != true)
     //   return (
@@ -3365,80 +3417,42 @@ class MainScreen extends Component {
     //   } else renderHTML = true;
     // }
     const isLoading = this.props.activityIndicator == true;
-    const userColor =
-      this.props.user_info.uid == null
-        ? SEMANTIC_COLORS.danger
-        : this.props.Authorization == AUTHORIZATION_LEVEL.GUEST
-        ? SEMANTIC_COLORS.onSurfaceMuted
-        : SEMANTIC_COLORS.success;
-    const starColor =
-      this.props.GuideFormat == "Photo Mosaic"
-        ? SEMANTIC_COLORS.accent
-        : SEMANTIC_COLORS.onSurfaceMuted;
+    const guideName =
+      (this.props.Guide &&
+        this.props.Guide.attributes &&
+        this.props.Guide.attributes.guide_name) ||
+      "Andiamo";
 
     return (
       <Screen padded={false} keyboardAvoiding={false}>
         <MyStatusBar backgroundColor={SEMANTIC_COLORS.bg} barStyle="dark-content" />
 
-        <View style={mainStyles.appBar}>
-          <TouchableOpacity
-            onPress={() => this.createUserMenu()}
-            style={mainStyles.navButton}
-            accessibilityRole="button"
-            accessibilityLabel="User menu"
-          >
-            <FontAwesome name="user" size={18} color={userColor} />
-            <Text style={mainStyles.navLabel}>User</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => this.createGuideMenu()}
-            style={mainStyles.navButton}
-            accessibilityRole="button"
-            accessibilityLabel="Guide menu"
-          >
-            <FontAwesome name="book" size={18} color={this.bookColor()} />
-            <Text style={mainStyles.navLabel}>Guide</Text>
-          </TouchableOpacity>
-
-          {this.props.user_info.edit_mode != "Off" ? (
-            <TouchableOpacity
-              onPress={() => this.createEditMenu()}
-              style={mainStyles.navButton}
-              accessibilityRole="button"
-              accessibilityLabel="Edit menu"
+        <View style={mainStyles.header}>
+          <View style={mainStyles.headerText}>
+            <Text variant="caption" style={mainStyles.headerEyebrow}>
+              Current guide
+            </Text>
+            <Text
+              variant="h2"
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={mainStyles.headerTitle}
             >
-              <FontAwesome
-                name="edit"
-                size={18}
-                color={SEMANTIC_COLORS.onSurfaceMuted}
-              />
-              <Text style={mainStyles.navLabel}>Edit</Text>
-            </TouchableOpacity>
-          ) : null}
-
+              {guideName}
+            </Text>
+          </View>
           <TouchableOpacity
-            onPress={() => this.showStarMenu()}
-            style={mainStyles.navButton}
+            onPress={() => this._openHomeOverflow()}
+            style={mainStyles.overflowButton}
             accessibilityRole="button"
-            accessibilityLabel="Layout"
+            accessibilityLabel="Guide actions"
+            hitSlop={10}
           >
-            <FontAwesome name="star-o" size={18} color={starColor} />
-            <Text style={mainStyles.navLabel}>Style</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => this.createInfoMenu()}
-            style={mainStyles.navButton}
-            accessibilityRole="button"
-            accessibilityLabel="Info menu"
-          >
-            <FontAwesome
-              name="info"
-              size={18}
-              color={SEMANTIC_COLORS.onSurfaceMuted}
+            <Ionicons
+              name="ellipsis-horizontal"
+              size={20}
+              color={SEMANTIC_COLORS.onSurface}
             />
-            <Text style={mainStyles.navLabel}>Info</Text>
           </TouchableOpacity>
         </View>
 
@@ -3682,37 +3696,35 @@ const styles = StyleSheet.create({
 });
 
 const mainStyles = StyleSheet.create({
-  appBar: {
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.lg,
     paddingBottom: SPACING.md,
+    gap: SPACING.md,
     backgroundColor: SEMANTIC_COLORS.bg,
-    borderBottomWidth: BORDER_WIDTH.thin,
-    borderBottomColor: SEMANTIC_COLORS.border,
-    gap: SPACING.sm,
   },
-  navButton: {
+  headerText: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.sm,
+  },
+  headerEyebrow: {
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 2,
+  },
+  headerTitle: {
+    letterSpacing: -0.4,
+  },
+  overflowButton: {
+    width: 40,
+    height: 40,
     borderRadius: RADIUS.md,
     backgroundColor: SEMANTIC_COLORS.surface,
     borderWidth: BORDER_WIDTH.thin,
     borderColor: SEMANTIC_COLORS.border,
-    gap: 2,
-  },
-  navLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: SEMANTIC_COLORS.onSurfaceMuted,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-    marginTop: 2,
+    alignItems: "center",
+    justifyContent: "center",
   },
   loadingBlock: {
     paddingHorizontal: SPACING.xl,

@@ -6,6 +6,84 @@ Pair with `CLAUDE.md` (ground-truth context) and `DESIGN_TOKENS_PLAN.md` (the ea
 
 ---
 
+## 2026-04-16 — IA refactor: Option B (guide-centric 5-tab structure)
+
+Biggest structural change in the branch. Implements `OPTION_B_EXECUTION_PLAN.md` after user approval. Zero pages are lost — every currently-reachable destination has a new home documented in the screen coverage matrix in that plan.
+
+### Files touched
+- `src/Navigation/TripSegmentedControl.tsx` (new)
+- `src/Navigation/tabs.tsx` (rewrite)
+- `src/Screens/LibraryScreen.js` (new)
+- `src/Screens/YouScreen.js` (new)
+- `src/Screens/MainScreen.js` (top-bar strip → single overflow)
+- `src/Screens/PlacesScreen.js` (TripSegmentedControl header)
+- `src/Screens/Map.js` (TripSegmentedControl header)
+- `src/Screens/Schedule.js` (TripSegmentedControl header)
+- `OPTION_B_EXECUTION_PLAN.md` (new)
+- `INFORMATION_ARCHITECTURE_PROPOSAL.md` (already committed)
+
+### What the tab bar now looks like
+**5 visible slots**: Home, Explore, Trip, Library, You.
+
+**Hidden-but-still-registered routes**: Places, Map, Schedule, Tickets. They have `tabBarButton: () => null` so they don't render a button, but they're still in the navigator tree — which means **every existing `navigation.navigate("BottomTabs", { screen: "Places" | "Map" | "Schedule" | "Tickets" })` call site keeps working with zero edits**. A grep found 118 such calls across 22 files; none of them needed to be touched.
+
+### Custom tab bar logic
+The tab bar is now a custom component (`CustomTabBar` in `tabs.tsx`), not React Navigation's default. Each of the 5 visible slots owns a list of one-or-more route names:
+
+- Home → `["MainScreen"]`
+- Explore → `["GuideDownload"]`
+- Trip → `["Places", "Map", "Schedule"]`
+- Library → `["Library"]`
+- You → `["You"]`
+
+A slot is considered "active" when the currently focused React Navigation route is in its list. This is how the **Trip** slot highlights no matter which of the three segments (Places, Map, Schedule) the user is currently on. Tapping a slot calls `navigation.navigate(slot.routeNames[0])`, so tapping Trip opens Places by default — unless the user is already on Map or Schedule, in which case tapping Trip does nothing (stays put), which matches native iOS tab-bar behavior.
+
+### TripSegmentedControl
+`src/Navigation/TripSegmentedControl.tsx` is a 120-line iOS-style segmented control rendered at the top of the three guide-view screens. It has three pills (Places / Map / Schedule) and calls `navigation.navigate` on tap. The currently-active pill fills with the surface color and gets a subtle inner shadow; inactive pills sit on `surfaceSunken`. Press feedback comes for free from `Pressable`.
+
+The three screens (`PlacesScreen.js`, `Map.js`, `Schedule.js`) each render `<TripSegmentedControl current="places" | "map" | "schedule" navigation={this.props.navigation} />` as the first child inside their existing `<Screen>` wrapper, above the existing toolbar. Because `navigation.navigate` keeps each screen mounted in React Navigation's tab state, Redux state survives segment switches — the user can set up a filter on Places, jump to Map, jump to Schedule, come back to Places, and the filter is still there.
+
+### LibraryScreen
+`src/Screens/LibraryScreen.js` is a new elevated-card list of the user's downloaded / created guides. It reads the same `GuidesToDisplay` Redux state that the old pushed `Guides` stack screen used, so it's a drop-in destination for the "Library" tab without touching data. Each card shows the guide name, description, language pill, an Open button (primary accent), and a destructive delete button. Tapping a card (or the Open button) calls the same `selectGuide` flow as the old `Guides.js` — decode the JSON, dispatch `downloadGuideFb`, then `navigation.navigate("MainScreen")` to jump the user back to the Home tab with the newly-loaded guide. Empty state has a CTA that jumps to Explore. The old `Guides.js` stack screen is **still registered** in `Navigation.tsx` for backward compatibility.
+
+### YouScreen
+`src/Screens/YouScreen.js` is a new sectioned-list Profile / Settings / About hub. Four sections:
+- **Profile card** at the top — avatar circle, guest/signed-in state, Sign in or Edit button.
+- **Guide** section — Edit mode toggle (a real `Switch` that flips `user_info.edit_mode` in Redux), Guide style (opens the existing `MultiSelectDialog` with Photo Mosaic / User Content options).
+- **Partners** section — Partner offers (opens the existing `Tickets` route, which is still registered as a hidden tab).
+- **Help & preferences** section — Settings, Help, About (all existing stack screens).
+- **Account** section — Sign out when logged in; Sign in otherwise.
+
+Every link target is a route that actually exists. I hit one regression during verification: initial draft linked to `Register`, `ResetPassword`, and `MultiSelect` routes that don't exist in `Navigation.tsx`. Those links are removed — the correct routes are `Login` and `MultiSelectDialog`.
+
+### MainScreen top-bar kill
+The old top-bar on Home (USER / GUIDE / EDIT / Star / INFO) is gone. Replaced with a single header row showing:
+- An uppercase micro-caps "CURRENT GUIDE" eyebrow
+- The guide name in h2
+- A single `…` overflow button on the right
+
+The overflow button opens a consolidated `ModalMenu` titled "Guide actions" with five rows: Guide menu, Edit guide (conditional on edit mode), Guide style, Info, Account. Each row calls through to the existing `createGuideMenu` / `createEditMenu` / `showStarMenu` / `createInfoMenu` / `createUserMenu` methods, which are preserved **byte-for-byte**. No business logic, handler, or action list is dropped — only the top-bar's visual presentation changes.
+
+Note: the Account / Info destinations now have two entry points (Home overflow + You tab), which is intentional for the transition. After users settle into the new IA, the overflow menu can slim down further.
+
+### Decisions taken per `OPTION_B_EXECUTION_PLAN.md`
+| Question | Decision |
+|---|---|
+| A/B/C | **B** — 5 tabs, nested Trip sub-nav |
+| Tickets | Moved to You → Partner offers (still reachable via `navigation.navigate("Tickets")`) |
+| Edit Mode toggle | Kept as a `Switch` inside You → Guide section, removed from MainScreen top bar |
+| Trip sub-nav style | iOS segmented control |
+| Mockups | Skipped — executed directly |
+
+### What wasn't touched
+- `Navigation.tsx` root stack — all ~62 pushed screens (Dialogs, Categories, Groups, GuideEdit, TripAI, HTMLViewer, etc.) are untouched. Every `navigation.navigate("GuideEdit" | "PlaceEdit" | "Categories" | ...)` call continues to work.
+- All Redux wiring.
+- PHP backend.
+- The `Guide` / `Place` / `Schedule` / `Appointment` data models.
+- The TripAI / ImageDialog / KMLInput / HTMLEditor mega-dialogs.
+
+---
+
 ## 2026-04-16 — Round-three sweep: HTMLReader CSS, Groups, global back-button, MultiSelect, GuideEdit, TripAI
 
 On-device verification showed the homepage still looked dated (because it's HTML not React Native), several stack screens still had outdated menu-style lists, every screen still showed "BottomTabs" as a back-button label, and the edit/wizard dialogs were untouched. This round fixes all of that.

@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "../components/primitives";
+import TripSegmentedControl from "../Navigation/TripSegmentedControl";
 import {
   SEMANTIC_COLORS,
   SPACING,
@@ -4030,6 +4031,7 @@ class Map extends Component {
           ></ModalDialog>
         </KeyboardAvoidingView>
 
+        <TripSegmentedControl current="map" navigation={this.props.navigation} />
         <View style={mapStyles.toolbar}>
           {this.state.visibleSearch == false ? (
             <TouchableOpacity
