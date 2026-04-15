@@ -19,10 +19,13 @@ export {
   SIZE,
   OPACITY,
   BORDER_WIDTH,
+  SEMANTIC_COLORS,
+  DIFFUSION_SHADOW,
+  RADIUS_LG,
 } from './tokens';
 
 // Export typography variants
-export { TYPOGRAPHY } from './typography';
+export { TYPOGRAPHY, TEXT, DISPLAY_SIZE } from './typography';
 
 // ============================================================================
 // HELPER FUNCTIONS

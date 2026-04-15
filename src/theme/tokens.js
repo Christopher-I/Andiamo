@@ -151,3 +151,100 @@ export const BORDER_WIDTH = {
   medium: 2,
   thick: 3,
 };
+
+// ============================================================================
+// SEMANTIC COLOR TOKENS
+// ============================================================================
+// Layered over the primitive COLORS palette so existing code keeps working.
+// New code should prefer SEMANTIC_COLORS — it names the role, not the hex.
+// Shape is ready for a future dark mode without forcing consumers to change.
+//
+// Design rules (from taste-skill):
+//   - Zinc neutrals, never pure black
+//   - Single desaturated accent
+//   - Danger/success/warning reserved for system feedback, not decoration
+
+const PALETTE = {
+  // Zinc ramp (replaces #000 / ad-hoc grays)
+  zinc50:  '#FAFAFA',
+  zinc100: '#F4F4F5',
+  zinc200: '#E4E4E7',
+  zinc300: '#D4D4D8',
+  zinc400: '#A1A1AA',
+  zinc500: '#71717A',
+  zinc600: '#52525B',
+  zinc700: '#3F3F46',
+  zinc800: '#27272A',
+  zinc900: '#18181B',
+  zinc950: '#09090B', // use this instead of #000000
+
+  // Single accent — desaturated Electric Blue
+  accent500: '#2F6FE5',
+  accent600: '#1E5AC7',
+  accent100: '#E6EEFB',
+
+  // System feedback
+  danger500:  '#DC2626',
+  danger100:  '#FEE2E2',
+  success500: '#16A34A',
+  success100: '#DCFCE7',
+  warning500: '#D97706',
+  warning100: '#FEF3C7',
+};
+
+export const SEMANTIC_COLORS = {
+  // Surfaces
+  bg:              PALETTE.zinc50,        // page background
+  surface:         '#FFFFFF',             // card / sheet background
+  surfaceElevated: '#FFFFFF',             // raised surface (modal)
+  surfaceSunken:   PALETTE.zinc100,       // inset / filled input
+
+  // Text
+  onBackground:    PALETTE.zinc900,       // primary text — never #000
+  onSurface:       PALETTE.zinc900,
+  onSurfaceMuted:  PALETTE.zinc500,       // secondary text
+  onSurfaceFaint:  PALETTE.zinc400,       // tertiary / placeholder
+  onAccent:        '#FFFFFF',
+
+  // Borders
+  border:          PALETTE.zinc200,
+  borderStrong:    PALETTE.zinc300,
+  borderFocus:     PALETTE.accent500,
+
+  // Accent
+  accent:          PALETTE.accent500,
+  accentPressed:   PALETTE.accent600,
+  accentSubtle:    PALETTE.accent100,
+
+  // Feedback
+  danger:          PALETTE.danger500,
+  dangerSubtle:    PALETTE.danger100,
+  success:         PALETTE.success500,
+  successSubtle:   PALETTE.success100,
+  warning:         PALETTE.warning500,
+  warningSubtle:   PALETTE.warning100,
+
+  // Escape hatch for the raw palette if you really need it
+  palette: PALETTE,
+};
+
+// ============================================================================
+// DIFFUSION SHADOW
+// ============================================================================
+// Wide, low-opacity shadow inspired by taste-skill's Bento 2.0 architecture.
+// Use on elevated cards instead of the heavier SHADOW.md / SHADOW.lg.
+export const DIFFUSION_SHADOW = {
+  shadowColor: PALETTE.zinc900,
+  shadowOffset: { width: 0, height: 20 },
+  shadowOpacity: 0.05,
+  shadowRadius: 40,
+  elevation: 6,
+};
+
+// ============================================================================
+// LARGE RADIUS — for Bento-style cards
+// ============================================================================
+export const RADIUS_LG = {
+  card: 20,       // modest card
+  cardLarge: 28,  // Bento 2.0 hero card
+};
