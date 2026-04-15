@@ -10,7 +10,13 @@ import {
   ActivityIndicator,
   Dimensions,
 } from "react-native";
-import { Text } from "native-base";
+import { Text, Screen, Skeleton } from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+} from "../theme";
 import { connect } from "react-redux";
 import { FontAwesome } from "@expo/vector-icons";
 import {
@@ -3358,132 +3364,127 @@ class MainScreen extends Component {
     //     }
     //   } else renderHTML = true;
     // }
-    //console.log("render main page");
-    return (
-      <SafeAreaView style={GlobalStyles.container} edges={["top"]}>
-        <MyStatusBar backgroundColor="#f0f0f0" barStyle="dark-content" />
-        {/* <View style={styles.appBar} /> */}
+    const isLoading = this.props.activityIndicator == true;
+    const userColor =
+      this.props.user_info.uid == null
+        ? SEMANTIC_COLORS.danger
+        : this.props.Authorization == AUTHORIZATION_LEVEL.GUEST
+        ? SEMANTIC_COLORS.onSurfaceMuted
+        : SEMANTIC_COLORS.success;
+    const starColor =
+      this.props.GuideFormat == "Photo Mosaic"
+        ? SEMANTIC_COLORS.accent
+        : SEMANTIC_COLORS.onSurfaceMuted;
 
-        <View style={styles.appBar}>
-          <View flex={1} marginLeft={0}>
-            <TouchableOpacity onPress={() => this.createUserMenu()}>
-              {/* this.handleUserMenu()}> */}
-              <View justifyContent={"center"} alignItems={"center"}>
-                <FontAwesome
-                  name="user"
-                  size={30}
-                  color={
-                    this.props.user_info.uid == null
-                      ? COLORS.RED
-                      : this.props.Authorization == AUTHORIZATION_LEVEL.GUEST
-                      ? COLORS.GRAY
-                      : COLORS.GREEN
-                  }
-                />
-                <Text style={styles.iconText}>USER</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          <View flex={1} marginLeft={0}>
-            <TouchableOpacity onPress={() => this.createGuideMenu()}>
-              <View justifyContent={"center"} alignItems={"center"}>
-                <FontAwesome name="book" size={30} color={this.bookColor()} />
-                {/* <Text style={styles.iconText}>{this.props.Authorization.toString()}</Text> */}
-                <Text style={styles.iconText}>GUIDE</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
+    return (
+      <Screen padded={false} keyboardAvoiding={false}>
+        <MyStatusBar backgroundColor={SEMANTIC_COLORS.bg} barStyle="dark-content" />
+
+        <View style={mainStyles.appBar}>
+          <TouchableOpacity
+            onPress={() => this.createUserMenu()}
+            style={mainStyles.navButton}
+            accessibilityRole="button"
+            accessibilityLabel="User menu"
+          >
+            <FontAwesome name="user" size={18} color={userColor} />
+            <Text style={mainStyles.navLabel}>User</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => this.createGuideMenu()}
+            style={mainStyles.navButton}
+            accessibilityRole="button"
+            accessibilityLabel="Guide menu"
+          >
+            <FontAwesome name="book" size={18} color={this.bookColor()} />
+            <Text style={mainStyles.navLabel}>Guide</Text>
+          </TouchableOpacity>
 
           {this.props.user_info.edit_mode != "Off" ? (
-            <View flex={1} marginLeft={0}>
-              <TouchableOpacity onPress={() => this.createEditMenu()}>
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <FontAwesome name="edit" size={30} color={`${COLORS.GRAY}`} />
-                  <Text style={styles.iconText}>EDIT</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              onPress={() => this.createEditMenu()}
+              style={mainStyles.navButton}
+              accessibilityRole="button"
+              accessibilityLabel="Edit menu"
+            >
+              <FontAwesome
+                name="edit"
+                size={18}
+                color={SEMANTIC_COLORS.onSurfaceMuted}
+              />
+              <Text style={mainStyles.navLabel}>Edit</Text>
+            </TouchableOpacity>
           ) : null}
-          {/* <View flex={1} marginLeft={0}>
-              <TouchableOpacity onPress={() => this.purchaseTickets()}>
-                <View>
-                  <FontAwesome name="ticket" size={30} />
-                </View>
-              </TouchableOpacity>
-            </View> */}
-          {/* {this.props.user_info.edit_mode != "Off" && this.props.Authorization == AUTHORIZATION_LEVEL.MODIFY ? ( */}
-          <View flex={1}>
-            <TouchableOpacity onPress={() => this.showStarMenu()}>
-              <View justifyContent={"center"} alignItems={"center"}>
-                <FontAwesome
-                  name="star-o"
-                  size={30}
-                  color={
-                    this.props.GuideFormat == "Photo Mosaic"
-                      ? COLORS.BLUE
-                      : COLORS.GRAY
-                  }
-                />
-                <Text style={styles.iconText}>Star</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          {/* ) : null} */}
-          <View flex={1}>
-            <TouchableOpacity onPress={() => this.createInfoMenu()}>
-              <View justifyContent={"center"} alignItems={"center"}>
-                <FontAwesome name="info" size={30} color={`${COLORS.GRAY}`} />
-                <Text style={styles.iconText}>INFO</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          <View>
-            <ModalMenu
-              isVisible={this.state.visibleModalMenu}
-              nav={this.state.nav}
-              toggleMenu={this.toggleModalMenu}
-              place={this._place}
-              menuList={this.state.ModalMenuList}
-              heading={this.state.ModalMenuHeading}
-              menu_image={this.state.ModalMenuImage}
-            ></ModalMenu>
-          </View>
 
-          <Prompt
-            title={"Enter Guide ID"}
-            defaultValue={""}
-            inputPlaceholder=""
-            placeholder="Guide ID"
-            submitButtonText={"Submit"}
-            cancelButtonText={"Cancel"}
-            primaryColor={"red"}
-            isVisible={this.state.visiblePrompt}
-            onChangeText={(text) => {
-              this.GuideIdChanged(text);
-            }}
-            onCancel={() => {
-              this.setState({
-                promptValue: "",
-                visiblePrompt: false,
-              });
-            }}
-            onSubmit={() => this._OpenGuideUsingId()}
-          />
-        </View>
-        {this.props.activityIndicator == true ? (
-          <View backgroundColor={COLORS.WHITE}>
-            <ActivityIndicator
-              animating={this.props.activityIndicator}
-              size="large"
-              color="#0000ff"
-              backgroundColor={COLORS.WHITE}
+          <TouchableOpacity
+            onPress={() => this.showStarMenu()}
+            style={mainStyles.navButton}
+            accessibilityRole="button"
+            accessibilityLabel="Layout"
+          >
+            <FontAwesome name="star-o" size={18} color={starColor} />
+            <Text style={mainStyles.navLabel}>Style</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => this.createInfoMenu()}
+            style={mainStyles.navButton}
+            accessibilityRole="button"
+            accessibilityLabel="Info menu"
+          >
+            <FontAwesome
+              name="info"
+              size={18}
+              color={SEMANTIC_COLORS.onSurfaceMuted}
             />
+            <Text style={mainStyles.navLabel}>Info</Text>
+          </TouchableOpacity>
+        </View>
+
+        <ModalMenu
+          isVisible={this.state.visibleModalMenu}
+          nav={this.state.nav}
+          toggleMenu={this.toggleModalMenu}
+          place={this._place}
+          menuList={this.state.ModalMenuList}
+          heading={this.state.ModalMenuHeading}
+          menu_image={this.state.ModalMenuImage}
+        />
+        <Prompt
+          title="Enter Guide ID"
+          defaultValue=""
+          inputPlaceholder=""
+          placeholder="Guide ID"
+          submitButtonText="Submit"
+          cancelButtonText="Cancel"
+          primaryColor={SEMANTIC_COLORS.accent}
+          isVisible={this.state.visiblePrompt}
+          onChangeText={(text) => this.GuideIdChanged(text)}
+          onCancel={() =>
+            this.setState({ promptValue: "", visiblePrompt: false })
+          }
+          onSubmit={() => this._OpenGuideUsingId()}
+        />
+
+        {isLoading ? (
+          <View style={mainStyles.loadingBlock}>
+            <Skeleton width="55%" height={24} />
+            <View style={{ height: SPACING.md }} />
+            <Skeleton width="100%" height={180} radius={RADIUS.md} />
+            <View style={{ height: SPACING.md }} />
+            <Skeleton width="40%" height={16} />
+            <View style={{ height: SPACING.sm }} />
+            <Skeleton width="90%" height={14} />
+            <View style={{ height: SPACING.xs }} />
+            <Skeleton width="70%" height={14} />
           </View>
         ) : null}
-        <View flex={1} paddingBottom={Platform.OS == "ios" ? 0 : 0}>
-          <HTMLReader html={html} nav={this.props.navigation}></HTMLReader>
+
+        <View style={{ flex: 1 }}>
+          <HTMLReader html={html} nav={this.props.navigation} />
         </View>
-      </SafeAreaView>
+      </Screen>
     );
   }
 }
@@ -3679,6 +3680,46 @@ const styles = StyleSheet.create({
     //fontWeight: "bold",
   },
 });
+
+const mainStyles = StyleSheet.create({
+  appBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+    gap: SPACING.sm,
+  },
+  navButton: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    gap: 2,
+  },
+  navLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: SEMANTIC_COLORS.onSurfaceMuted,
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    marginTop: 2,
+  },
+  loadingBlock: {
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.xl,
+  },
+});
+
 function mapStateToProps(state) {
   return {
     GuidesToDisplay: state.theGuideReducer.GuidesToDisplay,

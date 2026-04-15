@@ -6,6 +6,54 @@ Pair with `CLAUDE.md` (ground-truth context) and `DESIGN_TOKENS_PLAN.md` (the ea
 
 ---
 
+## 2026-04-16 — MainScreen app-bar modernization
+
+**Files:** `src/Screens/MainScreen.js`
+
+**Change:** The app's home screen. Replaced the `native-base` `Text` import with the primitive, swapped `SafeAreaView + GlobalStyles.container` for `<Screen padded={false}>`, rewrote the top icon strip (USER / GUIDE / EDIT / Star / INFO), swapped the loading `ActivityIndicator` for a Florence-shaped skeleton (hero image + title + two body lines), rewrote `Prompt` primaryColor to the semantic accent.
+
+**Critical note:** The Florence hero image, "Introduction" link, and Neighborhoods grid are NOT React Native views — they're HTML rendered inside `<HTMLReader>` from `this.props.html_to_display`, which comes from `Guide.createGuideHTML()` or similar server-side templates. A React-Native-side redesign of those would need the HTML generator to be updated, which is out of scope for visual-shell work. What we DID modernize: everything above `<HTMLReader>`.
+
+**Visible changes:**
+- The top "USER GUIDE EDIT Star INFO" strip becomes five equal-width bordered pill buttons with icon + small uppercase label, backed by the `surface` + `border` tokens. Replaces the borderless gray `#f0f0f0` strip.
+- Icon colors use semantic tokens: `danger` when not signed in, `success` when authorized, `onSurfaceMuted` otherwise.
+- Star icon uses `accent` when `GuideFormat === "Photo Mosaic"`, `onSurfaceMuted` otherwise.
+- Label "Star" becomes "Style" to match its actual purpose (layout picker).
+- Loading state becomes a 180-height skeleton hero followed by shorter skeleton rows, matching the HTML content shape so it doesn't feel like a disconnected spinner.
+
+**Preserved:** the `<HTMLReader>` that renders the actual home content, every handler (`createUserMenu`, `createGuideMenu`, `createEditMenu`, `showStarMenu`, `createInfoMenu`, `bookColor`, `GuideIdChanged`, `_OpenGuideUsingId`, `toggleModalMenu`), the `ModalMenu` and `Prompt` components, Redux wiring, `MyStatusBar`, and the existing `styles` StyleSheet (other methods reference it).
+
+---
+
+## 2026-04-16 — Map toolbar modernization
+
+**Files:** `src/Screens/Map.js`
+
+**Change:** Surgical. Replaced the `native-base` `Text` import with the primitive and rewrote only the header bar View block above the `<MapView>`. The entire `MapView` subtree — including every `Marker`, `Polyline`, `Polygon`, `Callout`, `ref` wiring, `onRegionChangeComplete`, `onPanDrag`, `onPoiClick`, `onMapReady`, `onLongPress`, `onDragEnd`, directions waypoints, tracked location, reticle center, `moveOnMarkerPress`, and `tracksViewChanges` logic — is **completely untouched**. `KeyboardAvoidingView`, the outer `SafeAreaView`, and `ModalDialog`/`Prompt` remain where they were.
+
+**Visible changes:**
+- Top header becomes a compact pill toolbar: back button, search (pill when active, icon-pill when not), add (accent-filled primary), filter (accent-filled when filtering is on), map menu (ellipsis).
+- Same pattern and token set as Places/Schedule/GuideDownload for consistency across the bottom tabs.
+- Filter/ModalMenu renders are flattened (no unnecessary wrapper Views).
+
+**Why so conservative:** Map is the app's most native-heavy screen. Any accidental prop change to `<MapView>` or its children risks breaking marker tracking, directions, polyline tapping, or the reticle center. None of that got touched.
+
+---
+
+## 2026-04-16 — Places, Schedule, Tickets visual shells
+
+**Files:** `src/Screens/PlacesScreen.js`, `src/Screens/Schedule.js`, `src/Screens/Tickets.js`
+
+**Change:** Three more bottom-tab screens migrated to the primitive kit. Same surgical pattern as GuideDownload: replace the `native-base` `Text` import with the primitive, rewrite only the render path, leave every handler and Redux wire untouched.
+
+- **PlacesScreen** (~420 lines of render replaced): compact pill toolbar with inline-icon search, icon-pill filter/sort, accent-filled filter pill when active. Elevated place cards with zinc image wells (`cover` resize, clipped), label-over-value metadata rows (categories, groups, rating, distance), badge row for MustSee/Favorite/Visited/Scheduled with semantic colors (accent/danger/success/accent), footer divider with place-type icon and ellipsis menu button. Section headers become an uppercase muted micro-label rather than a clashing blue block. `ActivityIndicator` becomes three skeleton cards. The "No places" case becomes a composed `EmptyState` with an "Open filters" CTA.
+- **Schedule** (~255 lines of render replaced): same toolbar treatment, accent-filled add button, schedule name rendered as an `accentSubtle` pill with a calendar glyph, optional swap-horizontal switcher when multiple schedules exist. Day headers simplified to a left-aligned `h-level` title with an ellipsis menu and drag grip. `DraxProvider` / `DraxScrollView` / `DraxView` drag wiring preserved exactly — `handleDragStartDay`, `handleDropDay`, `DraxSnapbackTargetPreset.None`, and the `section.data` `renderItem` loop are all unchanged so schedule day reordering still works. New skeleton-per-day loading state and an `EmptyState` with an "Add event" CTA.
+- **Tickets**: just an `HTMLReader` wrapper, swapped `SafeAreaView + GlobalStyles.container` for the `Screen` primitive. No behavior change.
+
+**Preserved across all three:** every Redux prop, every business handler, every existing modal/prompt, every data transformation. The old `styles` StyleSheets are left in place in Places and Schedule because helper methods (icon rendering inside `ModalMenuImage` props) reference them.
+
+---
+
 ## 2026-04-16 — GuideDownload screen visual shell (the "GUIDES" bottom tab)
 
 **Files:** `src/Screens/GuideDownload.js`

@@ -14,7 +14,14 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "native-base";
+import { Text } from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  BORDER_WIDTH,
+  FONT_SIZE,
+} from "../theme";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import {
@@ -4023,135 +4030,129 @@ class Map extends Component {
           ></ModalDialog>
         </KeyboardAvoidingView>
 
-        <View>
-          <View style={styles.headerBar}>
-            {/* <View style={styles.headerBgLeft}> */}
-            {this.state.visibleSearch == false ? (
-              <View flex={1} marginLeft={10}>
-                <TouchableOpacity
-                  onPress={() => {
-                    this.navigateBack();
-                  }}
-                >
-                  <View justifyContent={"center"} alignItems={"center"}>
-                    <FontAwesome
-                      name="long-arrow-left"
-                      size={30}
-                      style={styles.iconImage}
-                    />
-                    <Text style={styles.iconText}>BACK</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            {this.state.visibleSearch == true ? (
-              <View
-                style={{
-                  flex: 4,
-                  marginLeft: 5,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
+        <View style={mapStyles.toolbar}>
+          {this.state.visibleSearch == false ? (
+            <TouchableOpacity
+              onPress={() => this.navigateBack()}
+              style={mapStyles.toolButton}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+            >
+              <FontAwesome
+                name="long-arrow-left"
+                size={18}
+                color={SEMANTIC_COLORS.onSurface}
+              />
+            </TouchableOpacity>
+          ) : null}
+
+          {this.state.visibleSearch == true ? (
+            <View style={mapStyles.searchField}>
+              <FontAwesome
+                name="search"
+                size={16}
+                color={SEMANTIC_COLORS.onSurfaceMuted}
+                style={mapStyles.searchIcon}
+              />
+              <TextInput
+                placeholder="Search map"
+                placeholderTextColor={SEMANTIC_COLORS.onSurfaceFaint}
+                value={this.state.searchTextValue}
+                onChangeText={this.onChangeText}
+                style={mapStyles.searchInput}
+                accessibilityLabel="Search map"
+                returnKeyType="search"
+              />
+              <TouchableOpacity
+                onPress={() => this.cancelTextSearch()}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
               >
-                <View flex={3} style={GlobalStyles.roundedViewOutlineSkinny}>
-                  <TextInput
-                    placeholder="Text"
-                    value={this.state.searchTextValue}
-                    onChangeText={this.onChangeText}
-                    placeholdeTextColor="rgba(255,2555,255,0.7)"
-                    style={styles.input}
-                  ></TextInput>
-                </View>
+                <MaterialIcons
+                  name="cancel"
+                  size={18}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ flex: 1 }} />
+          )}
 
-                {/* {this.state.searchTextValue != "" ? ( */}
-                <View flex={1} marginLeft={5}>
-                  <TouchableOpacity onPress={() => this.cancelTextSearch()}>
-                    <View justifyContent={"center"} alignItems={"center"}>
-                      <MaterialIcons
-                        name="cancel"
-                        size={30}
-                        style={styles.iconImage}
-                      />
-                      <Text style={styles.iconText}>CANCEL</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ) : null}
+          {this.state.visibleSearch == false ? (
+            <TouchableOpacity
+              onPress={() => this.createSearchMenu()}
+              style={mapStyles.toolButton}
+              accessibilityRole="button"
+              accessibilityLabel="Search"
+            >
+              <Ionicons
+                name="search"
+                size={18}
+                color={SEMANTIC_COLORS.onSurface}
+              />
+            </TouchableOpacity>
+          ) : null}
 
-            {this.state.visibleSearch == false ? (
-              <View flex={1} marginLeft={5}>
-                <TouchableOpacity onPress={() => this.createSearchMenu()}>
-                  <View justifyContent={"center"} alignItems={"center"}>
-                    <Ionicons
-                      name="search"
-                      size={30}
-                      style={styles.iconImage}
-                    />
-                    <Text style={styles.iconText}>SEARCH</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            {/* </View> */}
-            {/* <View marginLeft={20} style={styles.headerBgRight}> */}
-            {/* <View flex={1} flexDirection="row"> */}
-            <View flex={1}>
-              <TouchableOpacity onPress={() => this.createAddMenu()}>
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <Ionicons
-                    name="add-circle-outline"
-                    size={30}
-                    style={styles.iconImage}
-                  />
-                  <Text style={styles.iconText}>ADD</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-            <View flex={1}>
-              <TouchableOpacity onPress={() => this.showFilterMenu()}>
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <FontAwesome
-                    name="filter"
-                    size={30}
-                    color={this.noFiltering() ? COLORS.GRAY : "#fdcb6e"}
-                  />
-                  <Text style={styles.iconText}>FILTER</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-            <View flex={1}>
-              <TouchableOpacity onPress={() => this.createMapMenu()}>
-                <View justifyContent={"center"} alignItems={"center"}>
-                  <Ionicons name="menu" size={30} style={styles.iconImage} />
-                  <Text style={styles.iconText}>MENU</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-            {/* </View> */}
-            <View>
-              <View>
-                <FilterMenu
-                  isVisible={this.state.visibleFilterMenu}
-                  nav={this.props.navigation}
-                  toggleMenu={this.toggleFilterMenu}
-                  place={this._place}
-                  menuList={null}
-                ></FilterMenu>
-              </View>
-              <View>
-                <ModalMenu
-                  isVisible={this.state.visibleModalMenu}
-                  nav={this.state.nav}
-                  toggleMenu={this.toggleModalMenu}
-                  ModalMenuPlace={this.state.ModalMenuPlace}
-                  menuList={this.state.ModalMenuList}
-                  heading={this.state.ModalMenuHeading}
-                  menu_image={this.state.ModalMenuImage}
-                ></ModalMenu>
-              </View>
-            </View>
-          </View>
+          <TouchableOpacity
+            onPress={() => this.createAddMenu()}
+            style={[mapStyles.toolButton, mapStyles.toolButtonPrimary]}
+            accessibilityRole="button"
+            accessibilityLabel="Add"
+          >
+            <Ionicons name="add" size={20} color={SEMANTIC_COLORS.onAccent} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => this.showFilterMenu()}
+            style={[
+              mapStyles.toolButton,
+              !this.noFiltering() && mapStyles.toolButtonActive,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Filter"
+          >
+            <FontAwesome
+              name="filter"
+              size={16}
+              color={
+                !this.noFiltering()
+                  ? SEMANTIC_COLORS.onAccent
+                  : SEMANTIC_COLORS.onSurface
+              }
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => this.createMapMenu()}
+            style={mapStyles.toolButton}
+            accessibilityRole="button"
+            accessibilityLabel="Map menu"
+          >
+            <Ionicons
+              name="ellipsis-horizontal"
+              size={18}
+              color={SEMANTIC_COLORS.onSurface}
+            />
+          </TouchableOpacity>
+
+          <FilterMenu
+            isVisible={this.state.visibleFilterMenu}
+            nav={this.props.navigation}
+            toggleMenu={this.toggleFilterMenu}
+            place={this._place}
+            menuList={null}
+          />
+          <ModalMenu
+            isVisible={this.state.visibleModalMenu}
+            nav={this.state.nav}
+            toggleMenu={this.toggleModalMenu}
+            ModalMenuPlace={this.state.ModalMenuPlace}
+            menuList={this.state.ModalMenuList}
+            heading={this.state.ModalMenuHeading}
+            menu_image={this.state.ModalMenuImage}
+          />
         </View>
         <Prompt
           title={"Enter search string"}
@@ -4700,6 +4701,57 @@ const styles = StyleSheet.create({
     maxWidth: 100,
   },
 });
+
+const mapStyles = StyleSheet.create({
+  toolbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    gap: SPACING.sm,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+  },
+  toolButton: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toolButtonPrimary: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  toolButtonActive: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  searchField: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+    padding: 0,
+  },
+});
+
 function mapStateToProps(state) {
   return {
     MapToDisplay: state.theGuideReducer.MapToDisplay,
