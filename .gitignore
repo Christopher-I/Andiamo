@@ -17,3 +17,9 @@ web-build/
 
 # macOS
 .DS_Store
+
+# Screenshots captured during development
+Screenshot*.png
+
+# npm lockfile — project uses yarn.lock as the source of truth
+package-lock.json

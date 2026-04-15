@@ -46,7 +46,8 @@ class Categories extends Component {
     navigation.setOptions({
       title: "Categories",
       headerTintColor: SEMANTIC_COLORS.accent,
-      headerBackTitleVisible: false,
+      headerBackTitle: "",
+      headerBackButtonDisplayMode: "minimal",
       headerRight: () => (
         <Pressable
           onPress={() => this.showPrompt(true, null, this)}
@@ -273,7 +274,8 @@ const styles = StyleSheet.create({
     marginRight: SPACING.xl,
   },
   listContent: {
-    paddingVertical: SPACING.md,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xxl,
   },
   separator: {
     height: BORDER_WIDTH.thin,

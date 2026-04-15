@@ -11,7 +11,23 @@ import {
   TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Text } from "native-base";
+import {
+  Screen,
+  Text,
+  Card,
+  Skeleton,
+  EmptyState,
+} from "../components/primitives";
+import {
+  SEMANTIC_COLORS,
+  SPACING,
+  RADIUS,
+  RADIUS_LG,
+  DIFFUSION_SHADOW,
+  BORDER_WIDTH,
+  FONT_SIZE,
+  FONT_WEIGHT,
+} from "../theme";
 import { connect } from "react-redux";
 import { Ionicons, FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import Guide from "../Models/Guide";
@@ -1297,403 +1313,480 @@ class GuideDownload extends Component {
     this._Language = "All";
     this.processGuideInfo(this.state.guides_unfiltered, null);
   };
-  render() {
-    //console.log(this.state.guides);
+  _renderHeader = () => {
+    const hasSearch = this.state.searchText && this.state.searchText !== "";
+    const filterActive = !this.noFiltering();
+
     return (
-      <SafeAreaView style={GlobalStyles.container} edges={['top']}>
-        <View style={GlobalStyles.headerBarGray}>
-          <View
-            style={{
-              flex: 1,
-              marginLeft: 5,
-              flexDirection: "row",
-              alignItems: "center",
-            }}
-          >
-            <View flex={2} style={GlobalStyles.roundedViewOutlineSkinnyGray}>
-              <TextInput
-                placeholder="Find"
-                value={this.state.searchText}
-                onChangeText={this.onChangeText}
-                placeholdeTextColor="rgba(255,2555,255,0.7)"
-                style={styles.input}
-              ></TextInput>
-            </View>
-
-            {this.state.searchText != "" ? (
-              <View flex={1} marginLeft={10}>
-                <TouchableOpacity onPress={() => this.cancelTextSearch()}>
-                  <MaterialIcons name="cancel" size={30} color={COLORS.BLUE} />
-                </TouchableOpacity>
-              </View>
+      <View style={modernStyles.header}>
+        <View style={modernStyles.searchRow}>
+          <View style={modernStyles.searchField}>
+            <FontAwesome
+              name="search"
+              size={16}
+              color={SEMANTIC_COLORS.onSurfaceMuted}
+              style={modernStyles.searchIcon}
+            />
+            <TextInput
+              placeholder="Find"
+              placeholderTextColor={SEMANTIC_COLORS.onSurfaceFaint}
+              value={this.state.searchText}
+              onChangeText={this.onChangeText}
+              style={modernStyles.searchInput}
+              accessibilityLabel="Search guides"
+              returnKeyType="search"
+            />
+            {hasSearch ? (
+              <TouchableOpacity
+                onPress={() => this.cancelTextSearch()}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+              >
+                <MaterialIcons
+                  name="cancel"
+                  size={18}
+                  color={SEMANTIC_COLORS.onSurfaceMuted}
+                />
+              </TouchableOpacity>
             ) : null}
+          </View>
 
-            <View
-              style={{ flex: 1, flexDirection: "row", alignItems: "center" }}
-            >
-              <View flex={1}>
-                {/* <Text style={GlobalStyles.text_label_blue}>{`${this.props.GuideType}:`}</Text> */}
-                <Text
-                  style={GlobalStyles.text_label_gray}
-                >{`${this.state.guides.length}`}</Text>
-              </View>
+          <Text variant="bodyMuted" style={modernStyles.count}>
+            {this.state.guides.length}
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => this.createFilterMenu()}
+            style={[
+              modernStyles.iconPill,
+              filterActive && modernStyles.iconPillActive,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={filterActive ? "Filters active" : "Open filters"}
+          >
+            <FontAwesome
+              name="filter"
+              size={16}
+              color={
+                filterActive ? SEMANTIC_COLORS.onAccent : SEMANTIC_COLORS.onSurface
+              }
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => this.sortBy()}
+            style={modernStyles.iconPill}
+            accessibilityRole="button"
+            accessibilityLabel="Sort"
+          >
+            <FontAwesome
+              name="sort-amount-asc"
+              size={16}
+              color={SEMANTIC_COLORS.onSurface}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  _renderLoading = () => (
+    <View style={modernStyles.loadingBlock}>
+      {[0, 1, 2].map((i) => (
+        <Card key={i} variant="elevated" style={modernStyles.loadingCard}>
+          <View style={modernStyles.loadingRow}>
+            <Skeleton width={84} height={84} radius={RADIUS.md} />
+            <View style={modernStyles.loadingTextBlock}>
+              <Skeleton width="70%" height={18} />
+              <View style={{ height: SPACING.sm }} />
+              <Skeleton width="90%" height={12} />
+              <View style={{ height: SPACING.xs }} />
+              <Skeleton width="60%" height={12} />
+              <View style={{ height: SPACING.xs }} />
+              <Skeleton width="40%" height={12} />
             </View>
-            {/* </View> */}
-            <TouchableOpacity onPress={() => this.createFilterMenu()}>
-              <View
-                justifyContent={"center"}
-                alignItems={"center"}
-                backgroundColor={"#f0f0f0"}
-                marginRight={10}
-              >
-                <FontAwesome
-                  name="filter"
-                  size={30}
-                  color={this.noFiltering() ? COLORS.GRAY : COLORS.YELLOW}
-                />
-                <Text style={GlobalStyles.iconTextGray}>FILTER</Text>
+          </View>
+        </Card>
+      ))}
+    </View>
+  );
+
+  _renderEmpty = () => (
+    <EmptyState
+      title="No guides to display"
+      description="Use the filter above to pick a guide type and we'll show the matching guides here."
+      actionLabel="Open filters"
+      onAction={() => this.createFilterMenu()}
+    />
+  );
+
+  _renderGuideCard = ({ item }) => {
+    const imageSource = this.getImageURLString(item.data["image"]);
+    const imageIsString = typeof imageSource === "string";
+    const accessSummary = item.data["access_summary"] || "";
+    const canCopy = !accessSummary.includes("Read");
+    const showDelete = this.state.mode !== "link";
+    const confirmIcon = this.state.mode === "link" ? "checkmark" : "download";
+
+    return (
+      <Card variant="elevated" style={modernStyles.guideCard}>
+        <View style={modernStyles.guideTopRow}>
+          <View style={modernStyles.imageWell}>
+            {imageIsString ? (
+              <Image
+                style={modernStyles.guideImage}
+                source={{ uri: imageSource }}
+              />
+            ) : (
+              <Image style={modernStyles.guideImage} source={imageSource} />
+            )}
+          </View>
+
+          <View style={modernStyles.guideMeta}>
+            <Text
+              style={modernStyles.guideName}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
+              {item.data["guide_name"]}
+            </Text>
+
+            <View style={modernStyles.metaRow}>
+              <Text variant="caption" style={modernStyles.metaLabel}>
+                Language
+              </Text>
+              <Text variant="bodySmall" numberOfLines={1}>
+                {item.data["language"] || "—"}
+              </Text>
+            </View>
+
+            <View style={modernStyles.metaRow}>
+              <Text variant="caption" style={modernStyles.metaLabel}>
+                Countries
+              </Text>
+              <Text variant="bodySmall" numberOfLines={1}>
+                {this.showCountries(item) || "—"}
+              </Text>
+            </View>
+
+            <View style={modernStyles.metaRow}>
+              <Text variant="caption" style={modernStyles.metaLabel}>
+                Cities
+              </Text>
+              <Text variant="bodySmall" numberOfLines={1}>
+                {this.showCities(item) || "—"}
+              </Text>
+            </View>
+
+            {this.props.GuideType !== "Featured" && accessSummary ? (
+              <View style={modernStyles.metaRow}>
+                <Text variant="caption" style={modernStyles.metaLabel}>
+                  Access
+                </Text>
+                <Text variant="bodySmall" numberOfLines={1}>
+                  {accessSummary}
+                </Text>
               </View>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => this.sortBy()}>
-              <View
-                justifyContent={"center"}
-                alignItems={"center"}
-                backgroundColor={"#f0f0f0"}
-                marginRight={10}
-              >
-                <FontAwesome
-                  name="sort-amount-asc"
-                  size={30}
-                  color={COLORS.GRAY}
-                />
-                <Text style={GlobalStyles.iconTextGray}>SORT</Text>
-              </View>
-            </TouchableOpacity>
-            {this.state.visibleModalMenu == true ? (
-              <ModalMenu
-                isVisible={this.state.visibleModalMenu}
-                nav={this.state.nav}
-                toggleMenu={this.toggleModalMenu}
-                place={this._place}
-                menuList={this.state.ModalMenuList}
-                heading={this.state.ModalMenuHeading}
-                menu_image={this.state.ModalMenuImage}
-              ></ModalMenu>
             ) : null}
           </View>
         </View>
-        <View flex={100} paddingBottom={Platform.OS == "ios" ? 0 : 0}>
-          {this.state.guides.length === 0 ? (
-            <Text style={[styles.black, { padding: 30, textAlign: "left" }]}>
-              No guides to display, select type from filter icon.
+
+        <View style={modernStyles.statRow}>
+          <View style={modernStyles.statItem}>
+            <Text variant="caption" style={modernStyles.statLabel}>
+              Rating
             </Text>
+            <Text style={modernStyles.statValue}>
+              {item.data.rating.toFixed(2)}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={modernStyles.statItem}
+            onPress={() => this.showReviews(item)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.data.num_ratings} reviews`}
+          >
+            <Text variant="caption" style={modernStyles.statLabel}>
+              Reviews
+            </Text>
+            <Text
+              style={[
+                modernStyles.statValue,
+                item.data.num_ratings > 0 && { color: SEMANTIC_COLORS.accent },
+              ]}
+            >
+              {item.data.num_ratings
+                .toString()
+                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+            </Text>
+          </TouchableOpacity>
+          <View style={modernStyles.statItem}>
+            <Text variant="caption" style={modernStyles.statLabel}>
+              Read
+            </Text>
+            <Text style={modernStyles.statValue}>
+              {item.data.times_read
+                .toString()
+                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+            </Text>
+          </View>
+        </View>
+
+        <View style={modernStyles.actionRow}>
+          <TouchableOpacity
+            style={[modernStyles.actionButton, modernStyles.actionPrimary]}
+            onPress={() => this.selectGuide(item)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              this.state.mode === "link" ? "Link guide" : "Download guide"
+            }
+          >
+            <Ionicons
+              name={confirmIcon}
+              size={20}
+              color={SEMANTIC_COLORS.onAccent}
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={modernStyles.actionButton}
+            onPress={() => this.guideDetails(item)}
+            accessibilityRole="button"
+            accessibilityLabel="Guide details"
+          >
+            <FontAwesome
+              name="info"
+              size={18}
+              color={SEMANTIC_COLORS.onSurface}
+            />
+          </TouchableOpacity>
+
+          {canCopy ? (
+            <TouchableOpacity
+              style={modernStyles.actionButton}
+              onPress={() => this.CopyFromGuide(item)}
+              accessibilityRole="button"
+              accessibilityLabel="Copy guide"
+            >
+              <FontAwesome
+                name="copy"
+                size={18}
+                color={SEMANTIC_COLORS.onSurface}
+              />
+            </TouchableOpacity>
           ) : null}
-          {this.state.activityIndicator == true ? (
-            <ActivityIndicator size="large" color={COLORS.BLUE} />
+
+          {showDelete ? (
+            <TouchableOpacity
+              style={[modernStyles.actionButton, modernStyles.actionDanger]}
+              onPress={() => this.deleteGuide(item)}
+              accessibilityRole="button"
+              accessibilityLabel="Delete guide"
+            >
+              <Ionicons
+                name="trash-outline"
+                size={18}
+                color={SEMANTIC_COLORS.danger}
+              />
+            </TouchableOpacity>
           ) : null}
+        </View>
+      </Card>
+    );
+  };
+
+  render() {
+    const isLoading = this.state.activityIndicator == true;
+    const isEmpty = !isLoading && this.state.guides.length === 0;
+
+    return (
+      <Screen padded={false} keyboardAvoiding={false}>
+        {this._renderHeader()}
+
+        {this.state.visibleModalMenu == true ? (
+          <ModalMenu
+            isVisible={this.state.visibleModalMenu}
+            nav={this.state.nav}
+            toggleMenu={this.toggleModalMenu}
+            place={this._place}
+            menuList={this.state.ModalMenuList}
+            heading={this.state.ModalMenuHeading}
+            menu_image={this.state.ModalMenuImage}
+          />
+        ) : null}
+
+        {isLoading ? (
+          this._renderLoading()
+        ) : isEmpty ? (
+          this._renderEmpty()
+        ) : (
           <FlatList
             data={this.state.guides}
-            keyExtractor={(item, index) => index}
-            //ItemSeparatorComponent={this.FlatListItemSeparator}
+            keyExtractor={(item, index) => String(index)}
             keyboardShouldPersistTaps="always"
             extraData={this.props.editMode}
-            backgroundColor={COLORS.VERY_LIGHT_GRAY}
-            //ListHeaderComponent={this.renderHeader}
-            //onDragEnd={({ data }) => this.props.onChecklistReOrder(data)}
-            //renderItem={({ item }) =>drag this.renderItem(item)}
-            //backgroundColor={COLORS.GREEN}
-            renderItem={({ item, index, drag, isActive }) => (
-              <View style={GlobalStyles.roundedView}>
-                <View flex={1}>
-                  {/* <Menu>
-                    <MenuTrigger> */}
-                  <View flex={1} flexDirection={"row"}>
-                    <View
-                      flexDirection={"column"}
-                      style={GlobalStyles.roundedView}
-                    >
-                      <View
-                        flex={1}
-                        justifyContent={
-                          "flex-start"
-                        } /* backgroundColor={"#00ff00"} */
-                      >
-                        {typeof this.getImageURLString(item.data["image"]) !==
-                        "string" ? (
-                          <Image
-                            style={GlobalStyles.rounded_image}
-                            source={this.getImageURLString(item.data["image"])}
-                          ></Image>
-                        ) : (
-                          <Image
-                            style={GlobalStyles.rounded_image}
-                            source={{
-                              uri: this.getImageURLString(item.data["image"]),
-                            }}
-                          ></Image>
-                        )}
-                      </View>
-                      <View flex={1} justifyContent="flex-start">
-                        <View flexDirection="row">
-                          <View>
-                            <Text
-                              style={[
-                                styles.text_label_blue,
-                                { textAlign: "left" },
-                              ]}
-                              ellipsizeMode="tail"
-                            >
-                              Rating:{" "}
-                            </Text>
-                          </View>
-                          <View>
-                            <Text
-                              style={[
-                                styles.text_info_black,
-                                { textAlign: "left" },
-                              ]}
-                              ellipsizeMode="tail"
-                            >{`${item.data.rating.toFixed(2)}`}</Text>
-                          </View>
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => this.showReviews(item)}
-                        >
-                          <View flexDirection="row">
-                            <View>
-                              <Text
-                                style={[
-                                  styles.text_label_blue,
-                                  { textAlign: "left" },
-                                  {
-                                    color:
-                                      item.data.num_ratings > 0
-                                        ? COLORS.DARKER_BLUE
-                                        : COLORS.BLUE,
-                                  },
-                                ]}
-                                ellipsizeMode="tail"
-                              >
-                                Reviews:{" "}
-                              </Text>
-                            </View>
-                            <View>
-                              <Text
-                                style={[
-                                  styles.text_info_black,
-                                  { textAlign: "left" },
-                                ]}
-                                ellipsizeMode="tail"
-                              >{`${item.data.num_ratings
-                                .toString()
-                                .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`}</Text>
-                            </View>
-                          </View>
-                        </TouchableOpacity>
-                        <View flexDirection="row">
-                          <View>
-                            <Text
-                              style={[
-                                styles.text_label_blue,
-                                { textAlign: "left" },
-                              ]}
-                              ellipsizeMode="tail"
-                            >
-                              Read:{" "}
-                            </Text>
-                          </View>
-                          <View>
-                            <Text
-                              style={[
-                                styles.text_info_black,
-                                { textAlign: "left" },
-                              ]}
-                              ellipsizeMode="tail"
-                            >{`${item.data.times_read
-                              .toString()
-                              .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`}</Text>
-                          </View>
-                        </View>
-                      </View>
-                    </View>
-                    <View
-                      flex={4}
-                      flexDirection={"column"}
-                      justifyContent={"flex-start"}
-                    >
-                      <View>
-                        <Text
-                          style={styles.item}
-                          numberOfLines={1}
-                          ellipsizeMode="tail"
-                        >{`${item.data["guide_name"]}`}</Text>
-                      </View>
-                      <View flex={1} justifyContent="flex-start">
-                        {/* <View flexDirection="row">
-                          <View>
-                            <Text
-                              style={[styles.guide_info_label, { textAlign: "left" }]}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              ID:{" "}
-                            </Text>
-                          </View>
-                          <View>
-                            <Text
-                              style={[styles.guide_info, { textAlign: "left" }]}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >{`${item.id}`}</Text>
-                          </View>
-                        </View> */}
-                        <View flexDirection="row">
-                          <View>
-                            <Text
-                              style={[
-                                styles.guide_info_label,
-                                { textAlign: "left" },
-                              ]}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              Language:{" "}
-                            </Text>
-                          </View>
-                          <View>
-                            <Text
-                              style={[styles.guide_info, { textAlign: "left" }]}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >{`${item.data["language"]}`}</Text>
-                          </View>
-                        </View>
-                        <View flexDirection="row" justifyContent="flex-start">
-                          <Text
-                            style={styles.text_bold}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            Countries:{" "}
-                            <Text
-                              style={styles.text_info}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              {`${this.showCountries(item)}`}
-                            </Text>
-                          </Text>
-                        </View>
-                        <View flexDirection="row" justifyContent="flex-start">
-                          <Text
-                            style={styles.text_bold}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            Cities:{" "}
-                            <Text
-                              style={styles.text_info}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              {`${this.showCities(item)}`}
-                            </Text>
-                          </Text>
-                        </View>
-                        {this.props.GuideType !== "Featured" ? (
-                          <View flexDirection="row" justifyContent="flex-start">
-                            <Text
-                              style={styles.text_bold}
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                            >
-                              Access:{" "}
-                              <Text
-                                style={styles.text_info}
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                              >
-                                {`${item.data["access_summary"]}`}
-                              </Text>
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-                      <View
-                        flexDirection={"row"}
-                        justifyContent="space-between"
-                        paddingLeft={10}
-                        paddingRight={10}
-                      >
-                        <View>
-                          <TouchableOpacity
-                            onPress={() => this.selectGuide(item)}
-                          >
-                            {this.state.mode == "link" ? (
-                              <Ionicons
-                                name="checkmark"
-                                size={40}
-                                color={COLORS.BLUE}
-                              />
-                            ) : (
-                              <Ionicons
-                                name="download"
-                                size={40}
-                                color={COLORS.BLUE}
-                              />
-                            )}
-                          </TouchableOpacity>
-                        </View>
-                        {this.state.mode != "link" ? (
-                          <View>
-                            <TouchableOpacity
-                              onPress={() => this.deleteGuide(item)}
-                            >
-                              <Ionicons
-                                name="remove-circle-outline"
-                                size={40}
-                                color={COLORS.BLUE}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ) : null}
-                        {item.data["access_summary"].includes("Read") ? null : (
-                          <View>
-                            <TouchableOpacity
-                              onPress={() => this.CopyFromGuide(item)}
-                            >
-                              <FontAwesome
-                                name="copy"
-                                size={40}
-                                color={COLORS.BLUE}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        )}
-
-                        <View>
-                          <TouchableOpacity
-                            onPress={() => this.guideDetails(item)}
-                          >
-                            <FontAwesome
-                              name="info"
-                              size={40}
-                              color={COLORS.BLUE}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            )}
+            contentContainerStyle={modernStyles.listContent}
+            renderItem={this._renderGuideCard}
           />
-        </View>
-      </SafeAreaView>
+        )}
+      </Screen>
     );
   }
 }
+
+const modernStyles = StyleSheet.create({
+  header: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
+    paddingBottom: SPACING.md,
+    backgroundColor: SEMANTIC_COLORS.bg,
+    borderBottomWidth: BORDER_WIDTH.thin,
+    borderBottomColor: SEMANTIC_COLORS.border,
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.md,
+  },
+  searchField: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: FONT_SIZE.md,
+    color: SEMANTIC_COLORS.onSurface,
+    padding: 0,
+  },
+  count: {
+    minWidth: 24,
+    textAlign: "right",
+  },
+  iconPill: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surface,
+    borderWidth: BORDER_WIDTH.thin,
+    borderColor: SEMANTIC_COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconPillActive: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+    borderColor: SEMANTIC_COLORS.accent,
+  },
+  listContent: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xxxl,
+    gap: SPACING.lg,
+  },
+  guideCard: {
+    padding: SPACING.lg,
+    marginBottom: SPACING.lg,
+  },
+  guideTopRow: {
+    flexDirection: "row",
+    gap: SPACING.lg,
+  },
+  imageWell: {
+    width: 88,
+    height: 88,
+    borderRadius: RADIUS.md,
+    overflow: "hidden",
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+  },
+  guideImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+  guideMeta: {
+    flex: 1,
+    justifyContent: "flex-start",
+  },
+  guideName: {
+    fontSize: FONT_SIZE.lg,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurface,
+    marginBottom: SPACING.sm,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: SPACING.xxs,
+    gap: SPACING.md,
+  },
+  metaLabel: {
+    fontWeight: FONT_WEIGHT.medium,
+  },
+  statRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: SPACING.lg,
+    paddingTop: SPACING.lg,
+    borderTopWidth: BORDER_WIDTH.thin,
+    borderTopColor: SEMANTIC_COLORS.border,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "flex-start",
+  },
+  statLabel: {
+    marginBottom: SPACING.xxs,
+  },
+  statValue: {
+    fontSize: FONT_SIZE.md,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: SEMANTIC_COLORS.onSurface,
+  },
+  actionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  actionButton: {
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.md,
+    backgroundColor: SEMANTIC_COLORS.surfaceSunken,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionPrimary: {
+    backgroundColor: SEMANTIC_COLORS.accent,
+  },
+  actionDanger: {
+    backgroundColor: SEMANTIC_COLORS.dangerSubtle,
+  },
+  loadingBlock: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+  },
+  loadingCard: {
+    marginBottom: SPACING.lg,
+  },
+  loadingRow: {
+    flexDirection: "row",
+    gap: SPACING.lg,
+  },
+  loadingTextBlock: {
+    flex: 1,
+    justifyContent: "center",
+  },
+});
 
 const styles = StyleSheet.create({
   bottomView: {

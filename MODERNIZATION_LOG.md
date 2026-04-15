@@ -1,0 +1,144 @@
+# Modernization Log — `modernize/taste-skill`
+
+Running log of every change made on this branch. Newest first. Each entry captures the what, the why, and anything that should be verified on device.
+
+Pair with `CLAUDE.md` (ground-truth context) and `DESIGN_TOKENS_PLAN.md` (the earlier team plan this work extends).
+
+---
+
+## 2026-04-16 — GuideDownload screen visual shell (the "GUIDES" bottom tab)
+
+**Files:** `src/Screens/GuideDownload.js`
+
+**Change:** Replaced the entire `render()` method — roughly 400 lines — with a primitive-backed implementation. Split into four helper methods on the class: `_renderHeader`, `_renderLoading`, `_renderEmpty`, `_renderGuideCard`. Added a local `modernStyles` StyleSheet that uses only theme tokens. Also swapped the `native-base` `Text` import for the primitive `Text`.
+
+**Scope preserved (deliberately untouched):** every other method on the class — 1100+ lines of filter, sort, download, access-summary, modal-menu, Redux, and date-formatting logic. Every state field, every handler, every Redux prop. `ModalMenu` and `FlatList` wiring. `this.state.searchText`, `this.onChangeText`, `this.cancelTextSearch`, `this.createFilterMenu`, `this.sortBy`, `this.noFiltering`, `this.getImageURLString`, `this.showReviews`, `this.showCountries`, `this.showCities`, `this.selectGuide`, `this.deleteGuide`, `this.CopyFromGuide`, `this.guideDetails`, and `this.toggleModalMenu` all still exist and are still invoked from the new render.
+
+**Visible changes:**
+- Pill-shaped search field with inline search icon + clear button, sitting on a zinc sunken surface (replaces the old bordered rounded box).
+- Filter and sort become 40×40 icon pills with a semantic border; filter pill fills with the accent color when filters are active (replaces the yellow/gray toggle).
+- Guides render as elevated cards with a diffusion shadow (`DIFFUSION_SHADOW`) and `RADIUS_LG.card` rounding (replaces `GlobalStyles.roundedView` flat boxes).
+- Each card is a two-row layout: image + name/metadata on top, a divided stat row (Rating / Reviews / Read) in the middle, action buttons in the bottom row.
+- Action buttons become 44×44 chips; the primary confirm button fills with accent, delete uses `dangerSubtle` background with red icon, info/copy stay on the sunken surface.
+- Image well uses `cover` resize with rounded corners and an overflow clip, so non-square guide images don't squash.
+- `ActivityIndicator` (previously `color={COLORS.BLUE}`) replaced with three elevated skeleton cards mirroring the real card layout.
+- Empty state gets a real `<EmptyState>` with a CTA that opens the filter menu (replaces the plain left-aligned paragraph).
+- Every interactive element now has `accessibilityRole="button"` and `accessibilityLabel`.
+
+**What this does NOT change:**
+- No nav/header changes (the bottom tab bar and parent nav are untouched).
+- No behavior changes for filter, sort, or download.
+- No changes to the `ModalMenu` rendering — same props, same invocation.
+- The old `styles` StyleSheet at the bottom of the file is still there, still used by other methods in the file (none of them are render).
+
+**Verify on device:**
+- Open the GUIDES bottom tab. Confirm header, search, filter, sort visible.
+- Tap filter; the ModalMenu should still slide up correctly.
+- Apply a filter that returns guides; cards should render.
+- Tap a guide card's download / checkmark (depends on mode) — should still select/link the guide.
+- Tap reviews count on a card; should still open review flow.
+- Tap info / copy / delete; business logic unchanged.
+- Clear filter; empty state with "Open filters" CTA should appear.
+- Loading: while `activityIndicator` is true in Redux, three shimmer cards should render instead of cards.
+
+---
+
+## 2026-04-16 — Categories polish
+
+**Files:** `src/Screens/Categories.js`
+
+**Change:** Fixed the "BottomTabs" back-button label by replacing the deprecated-in-v7 `headerBackTitleVisible: false` with `headerBackTitle: ""` + `headerBackButtonDisplayMode: "minimal"`. Tightened list padding — previously `paddingVertical: SPACING.md` top and bottom; now `paddingTop: SPACING.xs`, `paddingBottom: SPACING.xxl` so the first row doesn't sit in a big empty band and the list has breathing room at the bottom.
+
+---
+
+## 2026-04-16 — Categories screen: first full migration
+
+**Files:** `src/Screens/Categories.js` (285 → 351 lines)
+
+**Change:** First end-to-end screen migration. Replaced `SafeAreaView + GlobalStyles.container` with `<Screen>`. Swapped the `native-base` `Text` import for the primitive. Replaced the latent-crash `ActivityIndicator` (used in render, never imported) with `<Skeleton>` rows that mirror the real row layout. Wired an `<EmptyState>` for the no-categories case with an "Add category" CTA. Converted every `TouchableOpacity` to `Pressable` with `accessibilityRole` + `accessibilityLabel` + `hitSlop`. Added 44×44 action button hit targets. Replaced `COLORS.BLUE` / `COLORS.RED` with `SEMANTIC_COLORS.accent` / `danger`. Replaced per-row `GlobalStyles.roundedView` boxes with flat rows separated by thin zinc dividers (anti-card-overuse). Added a soft zinc "icon well" behind every category icon. Header add button uses `SEMANTIC_COLORS.accent` and a real accessibility label. Destructive delete Alert uses native destructive style.
+
+**Preserved:** every Redux prop, every navigation call, every business method (`deleteCategory`, `addEditCategory`, `chooseItemIcon`, `chooseItemIconCallback`, `IconsDialog` callback flow), the `react-native-prompt-crossplatform` prompt.
+
+**Latent bug fixed:** `ActivityIndicator` was used in the old render at line 186 but never imported — would have thrown the first time loading state fired.
+
+---
+
+## 2026-04-16 — Primitive component kit
+
+**Files:** `src/components/primitives/{Button,Text,Input,Card,Screen,Skeleton,EmptyState,ErrorState,index}.js`, `src/components/A_Button.js`, `src/components/InputField.js`
+
+**Change:** Introduced a token-backed, variant-driven component library for all future UI work.
+
+- `Button` — variants `primary | secondary | ghost | danger | link`, sizes `sm | md | lg`, Reanimated spring press-scale feedback, mandatory `accessibilityLabel` enforced with a dev warning, loading state, leading/trailing icon slots, `fullWidth` prop.
+- `Text` — variant-driven wrapper over RN `Text` that pulls from `TEXT` in `theme/typography.js`. `color` prop accepts a semantic key (`accent`, `danger`, `onSurfaceMuted`, ...) or a raw string.
+- `Input` — label above, inline error text, focus ring, placeholder from `onSurfaceFaint`, controlled multiline support.
+- `Card` — diffusion-shadow + large radius; `default` vs `elevated` variants; padding token props.
+- `Screen` — one place that owns `SafeAreaView` + `KeyboardAvoidingView` + `StatusBar`. Props: `padded`, `scroll`, `keyboardAvoiding`, `backgroundColor`, `edges`.
+- `Skeleton` / `SkeletonRow` — Reanimated shimmer replacing spinners on lists.
+- `EmptyState` — composed empty view with optional icon + title + description + CTA.
+- `ErrorState` — inline error with retry button.
+
+**Adapters:** `A_Button.js` and `InputField.js` are now thin adapters delegating to `Button` / `Input` while preserving their legacy prop APIs (`text` / `method` / `color` / `icon_before`, `title` / `handleChange` / `numberOfLines`) and `connect()` HOCs. This means the ~60 existing call sites across `src/Dialogs/*` and `src/Screens/*` keep working without edits, and pressing any `<A_Button>` in the app now fires the new Reanimated spring feedback and uses the new accent color.
+
+---
+
+## 2026-04-16 — Theme: semantic color tokens and taste-driven text variants
+
+**Files:** `src/theme/tokens.js`, `src/theme/typography.js`, `src/theme/index.js`
+
+**Change:** All additive — existing exports (`SPACING`, `FONT_SIZE`, `RADIUS`, `SHADOW`, `COLORS`, `SIZE`, `OPACITY`, `BORDER_WIDTH`, `TYPOGRAPHY`) untouched so the 66 files that import them keep working.
+
+- `SEMANTIC_COLORS` layered over primitive `COLORS`: `bg`, `surface`, `surfaceElevated`, `surfaceSunken`, `onBackground`, `onSurface`, `onSurfaceMuted`, `onSurfaceFaint`, `onAccent`, `border`, `borderStrong`, `borderFocus`, `accent`, `accentPressed`, `accentSubtle`, `danger`, `dangerSubtle`, `success`, `successSubtle`, `warning`, `warningSubtle`, plus a `palette` escape hatch. Built on a zinc ramp (never pure `#000`) with a single desaturated Electric Blue accent (`#2F6FE5`). Dark-mode-ready shape without forcing consumers to change.
+- `DIFFUSION_SHADOW` — wide, low-opacity tinted shadow for elevated Bento-style cards.
+- `RADIUS_LG.card` (20) and `RADIUS_LG.cardLarge` (28) — larger radii reserved for cards.
+- `TEXT` — new variant set that pulls from `SEMANTIC_COLORS` and applies `tracking-tight` (`letterSpacing: -0.3` → `-1.5`) on display and heading variants. Includes `display`, `displayLarge`, `h1`, `h2`, `h3`, `body`, `bodyMuted`, `bodySmall`, `label`, `caption`, `error`, `link`, `button`.
+- `DISPLAY_SIZE` — `32 / 40 / 52` for hero titles, kept separate from `FONT_SIZE` so it doesn't ripple through legacy code.
+
+---
+
+## 2026-04-16 — Security: rotate Google Places API key to env var
+
+**Files:** `src/dataBase/api/google_text_search.php`, `src/dataBase/api/google_category_search.php`
+
+**Change:** Both endpoints hardcoded the same Google Places API key inline. Both now read from `getenv('GOOGLE_PLACES_API_KEY')`, matching the pattern `travel_questions.php` already uses for `OPENAI_API_KEY`. Endpoints return a 500 JSON error if the env var is missing.
+
+**Required on the server:** set `GOOGLE_PLACES_API_KEY` in the environment before shipping this branch, or both endpoints will fail.
+
+**Not yet rotated:** the key is still in git history. Rotate it at the Google Cloud console too and replace the old project restriction.
+
+**Separate follow-up:** `app.json` also hardcodes Google Maps SDK keys for iOS (`ios.config.googleMapsApiKey`) and Android (`android.config.googleMaps.apiKey`). Those are native-build concerns and belong in EAS secrets or an `app.config.js` consuming an `.env`. Not in scope for the UI modernization work, but flagged.
+
+---
+
+## 2026-04-16 — Ground-truth context doc
+
+**Files:** `CLAUDE.md`
+
+**Change:** New doc capturing load-bearing facts future agents (human or LLM) need before touching the repo. Prevents the recurring wrong assumptions about the architecture: class components everywhere, PHP REST backend (Firebase installed but dormant), single god-reducer in Redux, plain-JS-class data models with mutation, deep navigation tree via root Stack wrapping BottomTabs, load-bearing mega-dialogs (`TripAI`, `ImageDialog`, `KMLInput`, `HTMLEditor`, `AiSearch`), zero automated tests, zero CI, the in-progress design-token migration, and a don't-do list (don't convert class to hooks opportunistically, don't split the god-reducer, don't merge `GuideEdit`/`PlaceEdit`, don't add raw hex, don't use emojis, don't bundle-add new icon libraries).
+
+---
+
+## Branch summary so far
+
+Three foundational commits + two screen migrations:
+
+1. `68f41da` — CLAUDE.md + security
+2. `a1a0ecc` — Theme extensions
+3. `80bae68` — Primitive kit + legacy adapters
+4. `75bcb3c` — Categories screen migration
+5. Categories polish + GuideDownload visual shell (this session, not yet committed)
+
+## Road ahead
+
+**Phase 2 (in progress):** Migrate visible screens one at a time, eyes-on-device between each.
+- [x] Categories (proof of concept)
+- [x] GuideDownload — visual shell (pending device verification)
+- [ ] PlacesScreen
+- [ ] Schedule
+- [ ] Map
+- [ ] MainScreen (bento redesign — last, highest risk)
+- [ ] Custom header component + bottom tab restyle
+- [ ] Icon consolidation (Phosphor)
+- [ ] Font loading (Satoshi / JetBrains Mono) via `expo-font`
+
+**Phase 3+ (not started, needs separate plans):** NativeBase removal, dialog cleanup, motion and haptics pass, full accessibility sweep, architectural track (class → hooks, RTK feature slices, TypeScript creep, Firebase decision, testing scaffold).
