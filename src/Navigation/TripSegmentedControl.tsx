@@ -46,7 +46,7 @@ export default function TripSegmentedControl({
 }: TripSegmentedControlProps) {
   const go = (route: string) => {
     if (!navigation) return;
-    navigation.navigate(route);
+    navigation.navigate("BottomTabs", { screen: route });
   };
 
   return (

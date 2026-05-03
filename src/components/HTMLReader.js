@@ -511,10 +511,13 @@ class HTMLReader extends Component {
         //                     video_url_parts[video_url_parts.length - 1]
         //                   }?autoplay=1" frameborder="0" allowfullscreen="allowfullscreen">
         //               </iframe>`;
-        const youtubeAppUrl = `vnd.youtube://watch?v=${video_url_parts[video_url_parts.length - 1]}`
-        Linking.openURL(youtubeAppUrl)
-      .catch(err => console.error('An error occurred', err));
-      return false;
+        const videoId = video_url_parts[video_url_parts.length - 1];
+        const youtubeAppUrl = `vnd.youtube://watch?v=${videoId}`;
+        const youtubeWebUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        Linking.openURL(youtubeAppUrl).catch(() =>
+          Linking.openURL(youtubeWebUrl)
+        );
+        return false;
         // video_html = `
         //             <!DOCTYPE html>
         //             <html>
