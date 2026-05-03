@@ -643,9 +643,7 @@ class GuideDownload extends Component {
     const callback = this.props.route?.params?.callback;
     if (callback != null) callback(this._guide_id);
     this.setState({ activityIndicator: false });
-    this.props.navigation.replace("MainScreen");
-    this.props.navigation.navigate('BottomTabs', { screen: 'MainScreen'});
-    //else this.props.navigation.goBack();
+    this.props.navigation.navigate("BottomTabs", { screen: "MainScreen" });
   };
 
   recordLastGuideRead = (guide_info_id) => {

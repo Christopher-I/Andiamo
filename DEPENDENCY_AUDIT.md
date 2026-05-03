@@ -10,7 +10,9 @@ Last updated: 2026-05-02 from `modernize/taste-skill`.
 
 ## Tier 1 — Remove (zero-code-impact wins)
 
-These four packages can be deleted from `package.json` without touching a single line of source. Combined, they're the fastest wins and a meaningful bundle-size reduction.
+These three packages can be deleted from `package.json` without touching a single line of source.
+
+> **Audit correction (2026-05-03):** an earlier version of this audit also recommended removing `firebase`. That was wrong — the project owner confirmed Firebase is live for auth + Firestore + Storage, and on closer reading the init is inlined at lines 69-124 of `src/dataBase/liquidGuides.js` rather than in a dedicated config file. **Keep `firebase`** — see Tier 3.
 
 ### `react-native-vector-icons` — **REMOVE**
 - **Used in:** 0 files. Verified by `grep -rln "react-native-vector-icons" src/`.
@@ -24,19 +26,13 @@ These four packages can be deleted from `package.json` without touching a single
 - **Risk:** None.
 - **Action:** Delete from `package.json`.
 
-### `firebase` — **REMOVE**
-- **Used in:** 0 files. Verified by `grep -rln "firebase" src/`.
-- **Why:** `src/dataBase/firebaseConfig.js` and `src/dataBase/LocalStorage.js` are both **fully commented out** — see `CLAUDE.md` ("the persistence layer is PHP, not Firebase"). The real backend is `https://andiamotravelapp.com/api/` reached through `liquidGuides.js`. Firebase is a 100+ MB dormant dependency with no callers.
-- **Risk:** None — but if someone ever uncomments the Firebase auth/Firestore code, they'll need to re-add it. Document this in the removal commit.
-- **Action:** Delete from `package.json`.
-
 ### `redux-persist` — **REMOVE**
 - **Used in:** 1 file (`src/Store/Store.js`), but the import is **commented out**. No active rehydration is happening.
-- **Why:** Per `CLAUDE.md`: "Redux Persist is installed but commented out in Store.js. State lives only in memory." Same situation as Firebase — installed but inert.
+- **Why:** Per `CLAUDE.md`: "Redux Persist is installed but commented out in Store.js. State lives only in memory."
 - **Risk:** None as-is. If persistence is ever reactivated, redux-persist (or AsyncStorage directly) would be re-added then.
 - **Action:** Delete from `package.json`.
 
-**Combined effect:** four-line PR, zero source changes, meaningful node_modules and bundle reduction.
+**Combined effect:** three-line PR, zero source changes, modest node_modules reduction.
 
 ---
 
@@ -104,6 +100,7 @@ Packages that are actively used, actively maintained, and replacement risk outwe
 | `exif-parser` | EXIF GPS | Load-bearing per `CLAUDE.md`. |
 | `expo-*` packages | Expo SDK | Core framework — track Expo SDK upgrades together, not piecemeal. |
 | `fast-xml-parser` | XML | Modern, maintained. |
+| `firebase` | `liquidGuides.js` (init lines 69-124) + 27 importers | **Load-bearing.** Powers auth (`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`, `onAuthStateChanged`, `sendPasswordResetEmail`, anonymous auth), Firestore (CRUD + transactions + batch writes), and Firebase Storage. Both modular and compat APIs initialized inline in `liquidGuides.js` rather than a dedicated config file. |
 | `react`, `react-dom`, `react-native` | core | — |
 | `react-native-calendars` | schedule UI | Active. |
 | `react-native-csv` | KML/import flow | Load-bearing. |

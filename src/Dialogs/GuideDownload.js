@@ -453,8 +453,7 @@ class GuideDownload extends Component {
     const callback = this.props.route?.params?.callback;
     if (callback != null) callback(this._guide_id);
     this.setState({ activityIndicator: false });
-    this.props.navigation.replace("MainScreen");
-    this.props.navigation.navigate('BottomTabs', { screen: 'MainScreen'});
+    this.props.navigation.navigate("BottomTabs", { screen: "MainScreen" });
     if (
       this.props.GuideSettings.itinerary.directions === false &&
       this.props.GuideSettings.itinerary.info === false &&

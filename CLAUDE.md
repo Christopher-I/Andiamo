@@ -7,13 +7,21 @@ Expo / React Native travel-guide and trip-planning app. Users browse and build g
 
 Bundle id: `com.andiamoplaces.andiamotravelapp`. Entry: `App.tsx` → `src/Navigation/Navigation.tsx`.
 
-## The persistence layer is PHP, not Firebase
-`firebase@^12.3.0` is in `package.json` but **`src/dataBase/firebaseConfig.js` is entirely commented out** and **`src/dataBase/LocalStorage.js` is entirely commented out**. The real backend is a PHP REST API on `https://andiamotravelapp.com/api/` reached through `src/dataBase/liquidGuides.js` and friends. Do not assume Firebase auth, Firestore, or offline caching work — they don't.
+## The persistence layer is Firebase + PHP API proxies
+**Firebase is live and load-bearing.** It powers user authentication, Firestore data storage, and Firebase Storage for files. The init is **inlined at lines 69-124 of `src/dataBase/liquidGuides.js`** rather than in a dedicated config file — `src/dataBase/firebaseConfig.js` is empty and `src/dataBase/LocalStorage.js` is fully commented out, but the inline init in `liquidGuides.js` is what's actually running. 27 files import from `liquidGuides.js`.
 
-The PHP endpoints in `src/dataBase/api/` wrap:
+Active Firebase surface in `liquidGuides.js`:
+- `firebase/auth` — sign in/up, anonymous auth, password reset, sign out, `onAuthStateChanged` listener.
+- `firebase/firestore` — full CRUD (`setDoc`, `getDoc`, `getDocs`, `updateDoc`, `deleteDoc`, `addDoc`), batch writes, transactions.
+- `firebase/storage` — file uploads/downloads.
+- Both modular API (`firebase/app`, `firebase/auth`, `firebase/firestore`) and compat API (`firebase/compat/*`) are imported and initialized.
+
+Alongside Firebase, a small **PHP proxy layer** on `https://andiamotravelapp.com/api/` wraps third-party APIs that don't work directly from the mobile app:
 - `travel_questions.php` — OpenAI GPT-4 proxy (uses `getenv('OPENAI_API_KEY')`).
 - `google_text_search.php` / `google_category_search.php` — Google Places. **API key was hardcoded until `modernize/taste-skill` rotated it to `getenv('GOOGLE_PLACES_API_KEY')`** — the server env must now define it.
 - `wikipedia_*.php`, `wikidata_*.php`, `wikimedia_get_images.php` — public-API proxies, no keys.
+
+The PHP endpoints are *not* the persistence layer; they're API proxies. User data, auth, and storage all live in Firebase.
 
 ## Architecture the code actually follows
 - **Class components everywhere.** No hooks migration is in progress. Do not mix paradigms mid-file.
