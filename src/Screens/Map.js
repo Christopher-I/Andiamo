@@ -4033,7 +4033,8 @@ class Map extends Component {
 
         <TripSegmentedControl current="map" navigation={this.props.navigation} />
         <View style={mapStyles.toolbar}>
-          {this.state.visibleSearch == false ? (
+          {this.state.visibleSearch == false &&
+          this.props.navigation.canGoBack() ? (
             <TouchableOpacity
               onPress={() => this.navigateBack()}
               style={mapStyles.toolButton}

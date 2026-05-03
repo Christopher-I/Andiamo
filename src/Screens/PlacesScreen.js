@@ -2766,7 +2766,9 @@ class PlacesScreen extends Component {
 
   _renderPlaceToolbar = () => {
     const filterActive = !this.noFiltering();
-    const showBack = this.state.visibleSearch == false;
+    const showBack =
+      this.state.visibleSearch == false &&
+      this.props.navigation.canGoBack();
     const showSearch = this.state.visibleSearch == true;
     const showEdit = this.props.user_info?.edit_mode != "Off";
 

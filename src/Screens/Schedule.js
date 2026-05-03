@@ -1342,7 +1342,7 @@ class Schedule extends Component {
         <Screen padded={false} keyboardAvoiding={false}>
           <TripSegmentedControl current="schedule" navigation={this.props.navigation} />
           <View style={schedStyles.toolbar}>
-            {!showSearch ? (
+            {!showSearch && this.props.navigation.canGoBack() ? (
               <TouchableOpacity
                 onPress={() => this.navigateBack()}
                 style={schedStyles.toolButton}
