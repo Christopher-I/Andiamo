@@ -64,7 +64,7 @@ class LibraryScreen extends Component {
     // common case since most users only have one active guide in state.
     const currentId = this.props.guide_id;
     if (currentId != null && String(currentId) === String(guide_id)) {
-      this.props.navigation.navigate("MainScreen");
+      this.props.navigation.navigate("BottomTabs", { screen: "MainScreen" });
       return;
     }
 
@@ -111,7 +111,9 @@ class LibraryScreen extends Component {
             GuideObj,
             GuideObj.attributes
           );
-          this.props.navigation.navigate("MainScreen");
+          this.props.navigation.navigate("BottomTabs", {
+            screen: "MainScreen",
+          });
         } catch (e) {
           Alert.alert(
             "Could not open guide",
@@ -142,7 +144,7 @@ class LibraryScreen extends Component {
   };
 
   showExplore = () => {
-    this.props.navigation.navigate("GuideDownload");
+    this.props.navigation.navigate("BottomTabs", { screen: "GuideDownload" });
   };
 
   renderItem = ({ item }) => {

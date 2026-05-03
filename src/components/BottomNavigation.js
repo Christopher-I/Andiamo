@@ -160,7 +160,7 @@ class BottomNavigation extends Component {
   };
 
   purchaseTickets = (item) => {
-    this.props.navigation.navigate("Tickets");
+    this.props.navigation.navigate("BottomTabs", { screen: "Tickets" });
     // const html = Common.purchaseTicketsHTML(
     //   this.props.AppSettings,
     //   this.props.creator_info,
